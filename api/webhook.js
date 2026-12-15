@@ -26,8 +26,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method Not Allowed" });
   }
 
-  const expectedSecret = process.env.GHL_WEBHOOK_SECRET;
-  const providedSecret = req.headers["x-webhook-secret"];
+  const expectedSecret = process.env.GHL_WEBHOOK_SECRET?.trim();
+  const providedSecret = String(req.headers["x-webhook-secret"] || "").trim();
 
   if (!expectedSecret) {
     console.error("[webhook] GHL_WEBHOOK_SECRET não configurado no ambiente.");
