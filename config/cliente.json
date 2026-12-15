@@ -1,0 +1,89 @@
+{
+  "cliente": "GITEX Limeira",
+  "nicho": "dedetizacao_controle_pragas",
+  "timezone": "America/Sao_Paulo",
+  "sede": "Limeira - SP",
+  "raioAtendimentoKm": 90,
+  "ghl": {
+    "locationId": "gjASKKdW7kl3gIfH0Na1",
+    "pipelineId": "ubTBDvuGVDWozpCZFUiD",
+    "tagsElegiveis": ["google"],
+    "tagsExclusao": ["ignorar", "equipe", "vaga-emprego"],
+    "etapas": {
+      "novoLead": "ccad8f3a-31cf-4829-9121-03862a62a31f",
+      "visitaAgendada": "bdeabdd0-243e-4482-af56-29fedf82d7fc",
+      "orcamentoEnviado": "52dcf168-cc02-4406-88ed-63c6a7d701ba",
+      "servicoAgendado": "2ce04cf4-077b-49f7-9105-ea59e261b506",
+      "revisaoHumana": "b78bfbd5-ff16-48de-90b3-f328b39a3b30",
+      "perdido": "c697c264-36d3-4060-88b7-4a0953358798"
+    },
+    "etapasProtegidas": [
+      "c697c264-36d3-4060-88b7-4a0953358798"
+    ],
+    "etapasComNota": [
+      "2ce04cf4-077b-49f7-9105-ea59e261b506",
+      "b78bfbd5-ff16-48de-90b3-f328b39a3b30",
+      "c697c264-36d3-4060-88b7-4a0953358798"
+    ],
+    "atendentes": {
+      "dayane": {
+        "userId": "ysUHNyKRM05zPHX2goOq",
+        "nome": "Dayane Comercial",
+        "apelidos": ["dayane", "daiane"]
+      },
+      "kauany": {
+        "userId": "2ch3b7zZVDL41LlU1G7C",
+        "nome": "Kauany Comercial",
+        "apelidos": ["kauany", "kauane", "kauani"]
+      },
+      "rodrigo": {
+        "userId": "Fon2MW15TTYBirpDVlzA",
+        "nome": "Rodrigo Gerente",
+        "apelidos": ["rodrigo"]
+      }
+    }
+  },
+  "camposComerciais": {
+    "servico": {
+      "ghlFieldId": "ksTNdMEWHdTRgaC75qds",
+      "tipo": "SINGLE_OPTIONS",
+      "opcoes": [
+        "controle de praga",
+        "limpa fossa",
+        "descupinização",
+        "hidrojateamento",
+        "desentupimento",
+        "caça-vazamento"
+      ]
+    },
+    "clienteDeContrato": {
+      "ghlFieldId": "WNXknxe5lq1fW1uwtx9g",
+      "tipo": "RADIO",
+      "valorSim": "Cliente de Contrato"
+    },
+    "tipoImovel": {
+      "ghlFieldId": "6kCezUv0QZSup4zoNJdS",
+      "tipo": "SINGLE_OPTIONS",
+      "opcoes": [
+        "Residência (Casa)",
+        "Apartamento",
+        "Comércio / Empresa",
+        "Condomínio",
+        "Indústria / Galpão",
+        "Veículo / Outro"
+      ]
+    },
+    "motivoPerda": {
+      "ghlFieldId": "mBBqQPN43kpWBJ1QnXBL",
+      "tipo": "SINGLE_OPTIONS",
+      "opcoes": [
+        "Preço / Concorrência",
+        "Fora da Região",
+        "Serviço Não Atendido",
+        "Sem Agenda / Prazo",
+        "Sem Resposta / Sumiu",
+        "Desistiu / Outro Motivo"
+      ]
+    }
+  }
+}

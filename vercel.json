@@ -1,0 +1,14 @@
+{
+  "functions": {
+    "api/processar-evento.js": {
+      "maxDuration": 60,
+      "experimentalTriggers": [
+        {
+          "type": "queue/v2beta",
+          "topic": "crm-conversas-gitex-v1",
+          "maxDeliveries": 6
+        }
+      ]
+    }
+  }
+}

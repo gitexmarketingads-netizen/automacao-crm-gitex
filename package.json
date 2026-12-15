@@ -8,7 +8,9 @@
   },
   "scripts": {
     "test": "node --test",
-    "db:init": "node --env-file=.env scripts/db-init.js"
+    "db:init": "node --env-file=.env scripts/db-init.js",
+    "db:previews": "node --env-file=.env scripts/listar-previews.js",
+    "test:previa": "node --env-file=.env scripts/testar-previa-real.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

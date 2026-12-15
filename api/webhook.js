@@ -1,4 +1,10 @@
 import crypto from "node:crypto";
+import { QueueClient } from "@vercel/queue";
+import { criarBanco, criarRepositorio } from "../lib/banco.js";
+import { getClienteConfig, getFeatureFlags } from "../lib/config.js";
+import { normalizarTags } from "../lib/movimentacao.js";
+
+const MAX_MESSAGE_LENGTH = 10_000;
 
 function secretsMatch(provided, expected) {
   if (!provided || !expected) return false;
@@ -8,20 +14,21 @@ function secretsMatch(provided, expected) {
   return crypto.timingSafeEqual(a, b);
 }
 
-function normalizeTags(rawTags) {
-  if (Array.isArray(rawTags)) {
-    return rawTags.map((t) => String(t).trim().toLowerCase()).filter(Boolean);
+function parseBody(body) {
+  if (body && typeof body === "object" && !Array.isArray(body)) return body;
+  if (typeof body !== "string") return null;
+  try {
+    const parsed = JSON.parse(body);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
   }
-  if (typeof rawTags === "string") {
-    return rawTags
-      .split(",")
-      .map((t) => t.trim().toLowerCase())
-      .filter(Boolean);
-  }
-  return [];
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method Not Allowed" });
   }
@@ -30,18 +37,23 @@ export default async function handler(req, res) {
   const providedSecret = String(req.headers["x-webhook-secret"] || "").trim();
 
   if (!expectedSecret) {
-    console.error("[webhook] GHL_WEBHOOK_SECRET não configurado no ambiente.");
-    return res.status(500).json({ ok: false, error: "Webhook secret not configured" });
+    return res.status(503).json({ ok: false, error: "Webhook secret not configured" });
   }
-
   if (!secretsMatch(providedSecret, expectedSecret)) {
     return res.status(401).json({ ok: false, error: "Unauthorized" });
   }
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
-  const custom = body.customData && typeof body.customData === "object" ? body.customData : {};
+  const body = parseBody(req.body);
+  if (!body) {
+    return res.status(400).json({ ok: false, error: "Invalid JSON body" });
+  }
 
-  const locationId =
+  const custom = body.customData && typeof body.customData === "object" ? body.customData : {};
+  const config = getClienteConfig();
+  const flags = getFeatureFlags();
+
+  const expectedLocationId = (process.env.GHL_LOCATION_ID || config.ghl.locationId || "").trim();
+  const receivedLocationId =
     custom.location_id ||
     custom.locationId ||
     body.location_id ||
@@ -49,9 +61,8 @@ export default async function handler(req, res) {
     body.location?.id ||
     null;
 
-  const expectedLocationId = process.env.GHL_LOCATION_ID;
-  if (expectedLocationId && locationId && locationId !== expectedLocationId) {
-    return res.status(403).json({ ok: false, error: "Invalid locationId" });
+  if (expectedLocationId && receivedLocationId && receivedLocationId !== expectedLocationId) {
+    return res.status(200).json({ ok: true, received: true, accepted: false, reason: "location_mismatch" });
   }
 
   const contactId =
@@ -62,21 +73,77 @@ export default async function handler(req, res) {
     body.id ||
     null;
 
-  const tags = normalizeTags(custom.tags ?? body.tags);
+  if (!contactId || typeof contactId !== "string") {
+    return res.status(400).json({ ok: false, error: "contact_id ausente" });
+  }
 
-  // Log sanitizado (sem PII e sem texto de mensagem)
-  console.log("[webhook] Evento recebido com sucesso", {
-    hasContactId: Boolean(contactId),
-    locationMatch: !expectedLocationId || !locationId || locationId === expectedLocationId,
-    tagsCount: tags.length,
-    hasGoogleTag: tags.includes("google"),
-    timestamp: new Date().toISOString(),
-  });
+  const tags = normalizarTags(custom.tags ?? body.tags);
+  const elegiveis = config.ghl.tagsElegiveis.map((t) => t.toLocaleLowerCase("pt-BR"));
+  const exclusoes = (config.ghl.tagsExclusao || []).map((t) => t.toLocaleLowerCase("pt-BR"));
 
-  return res.status(200).json({
-    ok: true,
-    received: true,
-    contactIdPresent: Boolean(contactId),
-    stage: "conexao_inicial",
-  });
+  if (tags.some((t) => exclusoes.includes(t))) {
+    return res.status(200).json({ ok: true, received: true, accepted: false, reason: "tag_exclusao" });
+  }
+  if (tags.length > 0 && !tags.some((t) => elegiveis.includes(t))) {
+    return res.status(200).json({ ok: true, received: true, accepted: false, reason: "sem_tag_elegivel" });
+  }
+
+  const messageBody = custom.message_body ?? body.message_body ?? body.message?.body;
+  if (typeof messageBody === "string" && messageBody.length > MAX_MESSAGE_LENGTH) {
+    return res.status(413).json({ ok: false, error: "Mensagem excede o limite" });
+  }
+
+  const locationId = receivedLocationId || expectedLocationId;
+
+  try {
+    const repo = criarRepositorio(criarBanco());
+    await repo.garantirEstrutura();
+    const geracao = await repo.registrarPendente(
+      locationId,
+      contactId.trim(),
+      crypto.randomUUID(),
+      flags.debounceSegundos
+    );
+
+    const queue = new QueueClient({ region: flags.queueRegion });
+    const { messageId } = await queue.send(
+      flags.queueTopic,
+      {
+        locationId,
+        contactId: contactId.trim(),
+        geracao,
+        acceptedAt: new Date().toISOString(),
+      },
+      {
+        delaySeconds: flags.debounceSegundos,
+        retentionSeconds: 86_400,
+      }
+    );
+
+    console.info(
+      JSON.stringify({
+        event: "gitex_webhook_enfileirado",
+        topic: flags.queueTopic,
+        queueMessageId: messageId,
+        delaySeconds: flags.debounceSegundos,
+      })
+    );
+
+    return res.status(202).json({
+      ok: true,
+      received: true,
+      accepted: true,
+      queued: true,
+      queueMessageId: messageId,
+      delaySeconds: flags.debounceSegundos,
+    });
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        event: "gitex_webhook_erro",
+        message: String(err?.message || "").slice(0, 200),
+      })
+    );
+    return res.status(503).json({ ok: false, error: "Falha ao enfileirar evento" });
+  }
 }
