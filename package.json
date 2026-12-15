@@ -7,6 +7,11 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "db:init": "node --env-file=.env scripts/db-init.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.1",
+    "@vercel/queue": "^0.11.0"
   }
 }
