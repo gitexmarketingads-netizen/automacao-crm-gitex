@@ -7,7 +7,7 @@
   "ghl": {
     "locationId": "gjASKKdW7kl3gIfH0Na1",
     "pipelineId": "ubTBDvuGVDWozpCZFUiD",
-    "tagsElegiveis": ["google"],
+    "tagsElegiveis": ["google", "google-maps", "site-orgânico", "site-organico"],
     "tagsExclusao": ["ignorar", "equipe", "vaga-emprego"],
     "etapas": {
       "novoLead": "ccad8f3a-31cf-4829-9121-03862a62a31f",

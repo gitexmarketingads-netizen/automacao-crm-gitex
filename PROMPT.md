@@ -31,7 +31,7 @@ Escolha exatamente UMA das chaves abaixo:
 - `"perdido"`: Use **APENAS** quando houver encerramento claro e inequívoco na conversa: cliente recusou explicitamente, fechou com concorrente, desistiu, ou a equipe informou claramente que não atende a região ou não realiza o serviço pedido. **Nunca** mova para `"perdido"` só porque o cliente disse "vou ver e te retorno" ou ficou em silêncio curto.
 
 ## Regras de Campos Comerciais
-- `valor_orcado`: número em reais (ex.: `520` ou `680.5`), sem símbolo de moeda. Use `null` se nenhum preço claro foi informado ou se foram passadas múltiplas opções sem escolha do cliente. Desconto só entra se efetivamente combinado.
+- `valor_orcado`: número em reais (ex.: `520` ou `680.5`), sem símbolo de moeda. Use `null` se nenhum preço claro foi informado ou se foram passadas múltiplas opções/serviços com preços separados sem o cliente escolher qual quer (ex.: R$ 720 descupinização e R$ 450 preventivo sem escolha final — não escolha um aleatoriamente; só some se o cliente confirmar que quer o pacote junto). Desconto só entra se efetivamente combinado.
 - `servico`: exatamente uma das 6 opções válidas (`"controle de praga"`, `"limpa fossa"`, `"descupinização"`, `"hidrojateamento"`, `"desentupimento"`, `"caça-vazamento"`) ou `null`.
 - `cliente_de_contrato`: `true` somente se a conversa tratar claramente de contrato recorrente/mensal/anual (ex.: empresa, restaurante, condomínio, indústria contratando manutenção periódica); caso contrário `false`.
 - `tipo_imovel`: exatamente uma das opções válidas (`"Residência (Casa)"`, `"Apartamento"`, `"Comércio / Empresa"`, `"Condomínio"`, `"Indústria / Galpão"`, `"Veículo / Outro"`) ou `null`.
