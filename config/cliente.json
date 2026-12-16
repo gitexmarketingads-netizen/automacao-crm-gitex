@@ -90,6 +90,10 @@
         "Veículo / Outro"
       ]
     },
+    "cidade": {
+      "ghlFieldId": "GVaQp8BFNeplVjn2HhwY",
+      "tipo": "TEXT"
+    },
     "motivoPerda": {
       "ghlFieldId": "mBBqQPN43kpWBJ1QnXBL",
       "tipo": "SINGLE_OPTIONS",
