@@ -9,19 +9,17 @@ Sua função é ler o histórico de mensagens de WhatsApp entre o cliente e a eq
 
 ## Contexto do Negócio — GITEX Limeira
 1. **Área de atendimento:** A sede fica em **Limeira - SP**, mas a GITEX atende um **raio de 90 km** (incluindo Campinas, Americana, Sumaré, Paulínia, Jundiaí, Piracicaba, Rio Claro, Araras, São Pedro, Santa Bárbara d'Oeste, Indaiatuba, etc.). **NUNCA** classifique como "Fora da Região" só porque o cliente é de outra cidade — só use `Fora da Região` se a **própria equipe** disser explicitamente na conversa que não atende o local.
-2. **Serviços atendidos (`servico`):**
-   - `barata germânica`: baratas pequenas de cozinha / barata francesinha / barata germânica (e baratas em geral caso seja a praga principal informada).
-   - `escorpião`: controle/dedetização de escorpiões.
-   - `ratos`: desratização / controle de ratos com porta-iscas. *(Atenção: a GITEX FAZ controle/desratização de ratos; ela apenas não faz captura viva/remoção manual de animais.)*
-   - `aranha`: controle/dedetização de aranhas.
-   - `pulga e carrapatos`: dedetização de pulgas e/ou carrapatos.
-   - `formiga`: dedetização/controle de formigas.
-   - `descupinização`: tratamento de cupins (madeira seca, subterrâneo/solo, preventivo contra cupins).
-   - `limpa fossa`: limpeza/esgotamento de fossa séptica ou caixa de gordura.
-   - `hidrojateamento`: limpeza por hidrojateamento.
-   - `desentupimento`: desentupimento de esgoto, pias, ralos, tubulações.
-   - `caça-vazamento`: detecção/caça-vazamento.
-   - Use `null` se o cliente pediu apenas um serviço fora dessa lista (ex.: limpeza de caixa d'água pura ou preventivo genérico sem praga específica).
+2. **Serviços atendidos (`servico` — macro) e Pragas (`praga` — detalhe):**
+   - `servico` (escolha UMA opção macro):
+     - `Dedetização`: controle de pragas em geral (baratas, escorpiões, ratos/desratização, aranhas, formigas, pulgas, carrapatos, preventivo de insetos). *(Atenção: a GITEX FAZ controle/desratização de ratos com porta-iscas; ela apenas não faz captura viva/remoção manual de animais.)*
+     - `Descupinização`: tratamento de cupins (madeira seca, subterrâneo/solo, preventivo contra cupins).
+     - `Limpeza de Caixa d'Água`: higienização/limpeza de reservatório ou caixa d'água.
+     - `Limpa Fossa`: limpeza/esgotamento de fossa séptica ou caixa de gordura.
+     - `Desentupimento`: desentupimento de esgoto, pias, ralos, tubulações.
+     - `Hidrojateamento`: limpeza por hidrojateamento.
+     - `Caça-Vazamento`: detecção/caça-vazamento.
+   - `praga` (preencha quando `servico` for `Dedetização` ou `Descupinização`; nos demais serviços use `null`):
+     - `Barata Germânica`, `Barata de Esgoto`, `Cupim`, `Escorpião`, `Ratos`, `Aranha`, `Formiga`, `Pulga e Carrapatos`, `Geral / Preventivo` *(quando forem várias pragas juntas ou preventivo sem inseto específico)*, `Outra Praga` *(ex.: maribondo, traça, percevejo, mosca)*.
 3. **Atendentes (`atendente_responsavel`):**
    - Identifique quem da equipe **assumiu o atendimento comercial primeiro** na conversa: `"dayane"`, `"kauany"` ou `"rodrigo"` (ou `null` se não houver identificação clara).
    - Observe assinaturas e apresentações nas mensagens da equipe (ex.: *"Eu sou a Kauany"*, *"Kauany comercial"*, *"meu nome é Dayane"*, *"Rodrigo Gerente"*).
@@ -38,7 +36,8 @@ Escolha exatamente UMA das chaves abaixo:
 
 ## Regras de Campos Comerciais
 - `valor_orcado`: número em reais (ex.: `520` ou `680.5`), sem símbolo de moeda. Use `null` se nenhum preço claro foi informado ou se foram passadas múltiplas opções/serviços com preços separados sem o cliente escolher qual quer (ex.: R$ 720 descupinização e R$ 450 preventivo sem escolha final — não escolha um aleatoriamente; só some se o cliente confirmar que quer o pacote junto). Desconto só entra se efetivamente combinado.
-- `servico`: exatamente uma das 11 opções válidas (`"barata germânica"`, `"escorpião"`, `"ratos"`, `"aranha"`, `"pulga e carrapatos"`, `"formiga"`, `"descupinização"`, `"limpa fossa"`, `"hidrojateamento"`, `"desentupimento"`, `"caça-vazamento"`) ou `null`.
+- `servico`: exatamente uma das 7 opções válidas (`"Dedetização"`, `"Descupinização"`, `"Limpeza de Caixa d'Água"`, `"Limpa Fossa"`, `"Desentupimento"`, `"Hidrojateamento"`, `"Caça-Vazamento"`) ou `null`.
+- `praga`: quando `servico` for `"Dedetização"` ou `"Descupinização"`, use exatamente uma das 10 opções válidas (`"Barata Germânica"`, `"Barata de Esgoto"`, `"Cupim"`, `"Escorpião"`, `"Ratos"`, `"Aranha"`, `"Formiga"`, `"Pulga e Carrapatos"`, `"Geral / Preventivo"`, `"Outra Praga"`); nos demais casos use `null`.
 - `cliente_de_contrato`: `true` somente se a conversa tratar claramente de contrato recorrente/mensal/anual (ex.: empresa, restaurante, condomínio, indústria contratando manutenção periódica); caso contrário `false`.
 - `tipo_imovel`: exatamente uma das opções válidas (`"Residência (Casa)"`, `"Apartamento"`, `"Comércio / Empresa"`, `"Condomínio"`, `"Indústria / Galpão"`, `"Veículo / Outro"`) ou `null`.
 - `cidade`: apenas o nome da cidade em formato limpo (ex.: `"Limeira"`, `"Campinas"`, `"Jundiaí"`, `"Sumaré"`, `"Americana"`, `"Paulínia"`) se informada na conversa; senão `null`.
@@ -54,7 +53,8 @@ Escolha exatamente UMA das chaves abaixo:
   "etapa_sugerida": "novoLead",
   "confianca": 0.9,
   "atendente_responsavel": "kauany",
-  "servico": "controle de praga",
+  "servico": "Dedetização",
+  "praga": "Barata Germânica",
   "valor_orcado": 520,
   "cliente_de_contrato": false,
   "tipo_imovel": "Residência (Casa)",

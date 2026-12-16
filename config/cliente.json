@@ -48,17 +48,29 @@
       "ghlFieldId": "ksTNdMEWHdTRgaC75qds",
       "tipo": "SINGLE_OPTIONS",
       "opcoes": [
-        "barata germânica",
-        "limpa fossa",
-        "descupinização",
-        "hidrojateamento",
-        "desentupimento",
-        "caça-vazamento",
-        "escorpião",
-        "ratos",
-        "aranha",
-        "pulga e carrapatos",
-        "formiga"
+        "Dedetização",
+        "Descupinização",
+        "Limpeza de Caixa d'Água",
+        "Limpa Fossa",
+        "Desentupimento",
+        "Hidrojateamento",
+        "Caça-Vazamento"
+      ]
+    },
+    "praga": {
+      "ghlFieldId": "J5QQCjMxQBD6FE33wiNG",
+      "tipo": "SINGLE_OPTIONS",
+      "opcoes": [
+        "Barata Germânica",
+        "Barata de Esgoto",
+        "Cupim",
+        "Escorpião",
+        "Ratos",
+        "Aranha",
+        "Formiga",
+        "Pulga e Carrapatos",
+        "Geral / Preventivo",
+        "Outra Praga"
       ]
     },
     "clienteDeContrato": {
