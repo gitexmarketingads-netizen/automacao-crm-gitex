@@ -131,6 +131,7 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
       contact,
       oportunidade: selecao.oportunidade,
       decisao,
+      mensagens: messages,
       config,
     });
 
