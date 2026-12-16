@@ -48,12 +48,17 @@
       "ghlFieldId": "ksTNdMEWHdTRgaC75qds",
       "tipo": "SINGLE_OPTIONS",
       "opcoes": [
-        "controle de praga",
+        "barata germânica",
         "limpa fossa",
         "descupinização",
         "hidrojateamento",
         "desentupimento",
-        "caça-vazamento"
+        "caça-vazamento",
+        "escorpião",
+        "ratos",
+        "aranha",
+        "pulga e carrapatos",
+        "formiga"
       ]
     },
     "clienteDeContrato": {
