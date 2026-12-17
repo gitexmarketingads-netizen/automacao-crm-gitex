@@ -111,7 +111,7 @@ test("Alerta emergencial 15 min: cancela se equipe já respondeu; envia se ainda
       return { messages: [{ direction: "inbound", body: "Preciso de retorno urgente!" }] };
     },
     async getContact() {
-      return { firstName: "João", lastName: "Silva" };
+      return { firstName: "João", lastName: "Silva 🦋", phone: "+55 19 99888-7777" };
     },
     async sendMessage(payload) {
       enviados.push(payload);
@@ -131,7 +131,10 @@ test("Alerta emergencial 15 min: cancela se equipe já respondeu; envia se ainda
   assert.equal(res.enviados, 1);
   assert.equal(enviados.length, 1);
   assert.equal(enviados[0].contactId, "pQmNZP8JCfszidEvEaq0");
-  assert.ok(enviados[0].message.includes("RECLAMACAO / ATENCAO IMEDIATA"));
+  assert.ok(enviados[0].message.includes("RECLAMAÇÃO / ATENÇÃO IMEDIATA"));
+  assert.ok(enviados[0].message.includes("https://wa.me/5519998887777"));
+  assert.ok(enviados[0].message.includes("Preciso de retorno urgente!"));
+  assert.ok(!enviados[0].message.includes("🦋"));
   assert.deepEqual(statusMarcados[0], { id: 1, status: "cancelado", motivo: "equipe_ja_respondeu" });
   assert.deepEqual(statusMarcados[1], { id: 2, status: "enviado", motivo: "enviado_grupo_avisos" });
 });
