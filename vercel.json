@@ -12,6 +12,18 @@
     },
     "api/followup-rodada.js": {
       "maxDuration": 60
+    },
+    "api/oportunidade-ganha.js": {
+      "maxDuration": 60
+    },
+    "api/garantia-rodada.js": {
+      "maxDuration": 60
+    },
+    "api/pos-venda-ia.js": {
+      "maxDuration": 60
+    },
+    "api/pos-venda-rodada.js": {
+      "maxDuration": 60
     }
   }
 }

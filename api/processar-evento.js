@@ -5,6 +5,7 @@ import { getClienteConfig, getFeatureFlags } from "../lib/config.js";
 import { criarClienteGHL } from "../lib/ghl.js";
 import { analisarConversaComIA } from "../lib/ia.js";
 import { tratarRespostaFollowupAtivo } from "../lib/followup-motor.js";
+import { tratarRespostaPosVendaAtivo } from "../lib/pos-venda-ia.js";
 import {
   aplicarPlanoNoGHL,
   avaliarElegibilidadeContato,
@@ -74,8 +75,38 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
   try {
     const ghl = criarClienteGHL({ locationId });
 
-    // 1. Ler contato e conferir elegibilidade atual
+    // 1. Ler contato e verificar primeiro se há pós-venda ativo (Camila - Pós-Venda)
     const contact = await ghl.getContact(contactId);
+
+    const posVendaSessao = await repo
+      .obterPosVendaAtivoPorContato(locationId, contactId)
+      .catch(() => null);
+
+    if (posVendaSessao) {
+      const { messages: msgsPosVenda } = await ghl.getRecentMessages(contactId, 20);
+      const resPosVenda = await tratarRespostaPosVendaAtivo({
+        ghl,
+        repo,
+        contact,
+        messages: msgsPosVenda,
+        config,
+        flags,
+        modoSomenteLeitura: modoSomenteLeituraLocal,
+      });
+
+      if (resPosVenda?.tratado) {
+        if (!modoSomenteLeituraLocal) {
+          const ultimaPv = msgsPosVenda[msgsPosVenda.length - 1];
+          const ultimaPvId = String(ultimaPv?.id || ultimaPv?.messageId || "");
+          await repo.marcarProcessado(locationId, contactId, leaseId, ultimaPvId || null);
+        }
+        return {
+          status: "pos_venda_tratado",
+          ...resPosVenda,
+        };
+      }
+    }
+
     const eleg = avaliarElegibilidadeContato(contact, config);
     if (!eleg.elegivel) {
       return { status: "ignorado", motivo: eleg.motivo };

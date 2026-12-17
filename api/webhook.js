@@ -84,9 +84,6 @@ export default async function handler(req, res) {
   if (tags.some((t) => exclusoes.includes(t))) {
     return res.status(200).json({ ok: true, received: true, accepted: false, reason: "tag_exclusao" });
   }
-  if (tags.length > 0 && !tags.some((t) => elegiveis.includes(t))) {
-    return res.status(200).json({ ok: true, received: true, accepted: false, reason: "sem_tag_elegivel" });
-  }
 
   const messageBody = custom.message_body ?? body.message_body ?? body.message?.body;
   if (typeof messageBody === "string" && messageBody.length > MAX_MESSAGE_LENGTH) {
@@ -98,11 +95,21 @@ export default async function handler(req, res) {
   try {
     const repo = criarRepositorio(criarBanco());
     await repo.garantirEstrutura();
+
+    const posVendaAtivo = await repo
+      .obterPosVendaAtivoPorContato(locationId, contactId.trim())
+      .catch(() => null);
+
+    if (!posVendaAtivo && tags.length > 0 && !tags.some((t) => elegiveis.includes(t))) {
+      return res.status(200).json({ ok: true, received: true, accepted: false, reason: "sem_tag_elegivel" });
+    }
+
+    const delaySegundos = posVendaAtivo ? 30 : flags.debounceSegundos;
     const geracao = await repo.registrarPendente(
       locationId,
       contactId.trim(),
       crypto.randomUUID(),
-      flags.debounceSegundos
+      delaySegundos
     );
 
     const queue = new QueueClient({ region: flags.queueRegion });
@@ -112,10 +119,11 @@ export default async function handler(req, res) {
         locationId,
         contactId: contactId.trim(),
         geracao,
+        posVenda: Boolean(posVendaAtivo),
         acceptedAt: new Date().toISOString(),
       },
       {
-        delaySeconds: flags.debounceSegundos,
+        delaySeconds: delaySegundos,
         retentionSeconds: 86_400,
       }
     );
@@ -125,7 +133,8 @@ export default async function handler(req, res) {
         event: "gitex_webhook_enfileirado",
         topic: flags.queueTopic,
         queueMessageId: messageId,
-        delaySeconds: flags.debounceSegundos,
+        delaySeconds: delaySegundos,
+        posVenda: Boolean(posVendaAtivo),
       })
     );
 
@@ -134,8 +143,9 @@ export default async function handler(req, res) {
       received: true,
       accepted: true,
       queued: true,
+      posVenda: Boolean(posVendaAtivo),
       queueMessageId: messageId,
-      delaySeconds: flags.debounceSegundos,
+      delaySeconds: delaySegundos,
     });
   } catch (err) {
     console.error(
