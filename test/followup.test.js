@@ -1,0 +1,137 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  ajustarDataParaJanelaComercial,
+  calcularHorasUteisEntre,
+  estaDentroJanelaComercial,
+  montarTimestampBrasilia,
+} from "../lib/followup-relogio.js";
+import {
+  calcularAncoraHumana,
+  decidirProximoPassoFollowup,
+  processarAlertasEmergenciaisPendentes,
+} from "../lib/followup-motor.js";
+import {
+  formatarMensagemBia,
+  sanitizarNomeParaSaudacao,
+  stripEmojis,
+} from "../lib/followup.js";
+
+test("Relógio útil: congela à noite, sábado após 12h e domingo inteiro", () => {
+  // Sexta 2026-12-18 17:00 até Segunda 2026-12-21 09:00
+  // Sexta: 17h-18h = 1h | Sábado: 08h-12h = 4h | Domingo: 0h | Segunda: 08h-09h = 1h => Total = 6h úteis
+  const inicio = montarTimestampBrasilia(2026, 12, 18, 17, 0);
+  const fim = montarTimestampBrasilia(2026, 12, 21, 9, 0);
+  const horas = calcularHorasUteisEntre(inicio, fim);
+  assert.equal(horas, 6);
+
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 19, 10, 0)), true); // Sáb 10h
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 19, 13, 0)), false); // Sáb 13h
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 20, 10, 0)), false); // Dom 10h
+});
+
+test("Reagendamento: data em domingo (2026-12-20) avança para segunda 08:30 de Brasília", () => {
+  const iso = ajustarDataParaJanelaComercial("2026-12-20", 9);
+  assert.ok(iso);
+  // 2026-12-21 08:30 GMT-03:00 === 2026-12-21T11:30:00.000Z
+  assert.equal(iso, "2026-12-21T11:30:00.000Z");
+
+  // Dia útil (terça 2026-12-22) mantém 09:00 GMT-03:00 === 12:00:00.000Z
+  const isoUtil = ajustarDataParaJanelaComercial("2026-12-22", 9);
+  assert.equal(isoUtil, "2026-12-22T12:00:00.000Z");
+});
+
+test("Âncora humana: mensagem da Bia nunca desloca o relógio", () => {
+  const tHumana = "2026-12-16T14:00:00.000Z";
+  const tBia = "2026-12-17T14:00:00.000Z";
+  const msgs = [
+    { id: "m1", direction: "inbound", body: "Quanto fica?", dateAdded: "2026-12-16T13:50:00.000Z" },
+    { id: "m2", direction: "outbound", body: "Fica R$ 470,00", dateAdded: tHumana },
+    { id: "m3", direction: "outbound", body: "*Bia - Atendimento:*\nOi, conseguiu ver?", dateAdded: tBia },
+  ];
+  const { ancoraMs, ultimaDirecaoReal } = calcularAncoraHumana(msgs, ["m3"]);
+  assert.equal(ancoraMs, Date.parse(tHumana));
+  assert.equal(ultimaDirecaoReal, "outbound");
+});
+
+test("Régua: reagendamento futuro protege lead; vencido dispara retorno combinado", () => {
+  const agora = Date.parse("2026-12-18T12:00:00.000Z");
+  const futuro = decidirProximoPassoFollowup({
+    stageChave: "orcamentoEnviado",
+    horasUteis: 90, // mesmo passando do TTL, reagendamento protege!
+    estadoAtual: { status: "reagendado", reagendado_para: "2026-12-21T11:30:00.000Z", toques_enviados: 1 },
+    agoraMs: agora,
+  });
+  assert.equal(futuro.acao, "aguardar_reagendamento");
+
+  const vencido = decidirProximoPassoFollowup({
+    stageChave: "orcamentoEnviado",
+    horasUteis: 90,
+    estadoAtual: { status: "reagendado", reagendado_para: "2026-12-18T11:00:00.000Z", toques_enviados: 1 },
+    agoraMs: agora,
+  });
+  assert.equal(vencido.acao, "enviar_reagendado");
+});
+
+test("Formatação Bia: remove emojis, evita assinatura duplicada e filtra nomes estranhos", () => {
+  assert.equal(stripEmojis("Oi Carla! 😊🔥 Tudo bem?"), "Oi Carla! Tudo bem?");
+  const msg = formatarMensagemBia("*Bia - Atendimento:*\nOi, tudo bem? 😊");
+  assert.equal(msg, "*Bia - Atendimento:*\nOi, tudo bem?");
+
+  assert.equal(sanitizarNomeParaSaudacao("~Patt ✨"), null);
+  assert.equal(sanitizarNomeParaSaudacao("19998887777"), null);
+  assert.equal(sanitizarNomeParaSaudacao("Patt"), null);
+  assert.equal(sanitizarNomeParaSaudacao("CARLA SILVA"), "Carla");
+});
+
+test("Alerta emergencial 15 min: cancela se equipe já respondeu; envia se ainda inbound", async () => {
+  const enviados = [];
+  const statusMarcados = [];
+
+  const repoMock = {
+    async listarAlertasProntos() {
+      return [
+        { id: 1, contact_id: "c1", opportunity_id: "o1", tipo: "quer_fechar_agora", resumo: "Quer fechar amanhã" },
+        { id: 2, contact_id: "c2", opportunity_id: "o2", tipo: "reclamacao_crise", resumo: "Reclamação garantia" },
+      ];
+    },
+    async marcarAlertaStatus(id, status, motivo) {
+      statusMarcados.push({ id, status, motivo });
+    },
+  };
+
+  const ghlMock = {
+    locationId: "loc1",
+    async getRecentMessages(cid) {
+      if (cid === "c1") {
+        // Equipe já respondeu antes de vencer!
+        return { messages: [{ direction: "outbound", body: "Oi, já respondi!" }] };
+      }
+      // Cliente ainda aguardando!
+      return { messages: [{ direction: "inbound", body: "Preciso de retorno urgente!" }] };
+    },
+    async getContact() {
+      return { firstName: "João", lastName: "Silva" };
+    },
+    async sendMessage(payload) {
+      enviados.push(payload);
+    },
+  };
+
+  const sexta10h = new Date(montarTimestampBrasilia(2026, 12, 18, 10, 0));
+  const res = await processarAlertasEmergenciaisPendentes({
+    ghl: ghlMock,
+    repo: repoMock,
+    flags: { followupAtivo: true },
+    dryRun: false,
+    agora: sexta10h,
+  });
+
+  assert.equal(res.canceladosEquipeRespondeu, 1);
+  assert.equal(res.enviados, 1);
+  assert.equal(enviados.length, 1);
+  assert.equal(enviados[0].contactId, "pQmNZP8JCfszidEvEaq0");
+  assert.ok(enviados[0].message.includes("RECLAMACAO / ATENCAO IMEDIATA"));
+  assert.deepEqual(statusMarcados[0], { id: 1, status: "cancelado", motivo: "equipe_ja_respondeu" });
+  assert.deepEqual(statusMarcados[1], { id: 2, status: "enviado", motivo: "enviado_grupo_avisos" });
+});

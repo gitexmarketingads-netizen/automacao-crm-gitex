@@ -42,6 +42,7 @@ Escolha exatamente UMA das chaves abaixo:
 - `tipo_imovel`: exatamente uma das opções válidas (`"Residência (Casa)"`, `"Apartamento"`, `"Comércio / Empresa"`, `"Condomínio"`, `"Indústria / Galpão"`, `"Veículo / Outro"`) ou `null`.
 - `cidade`: apenas o nome da cidade em formato limpo (ex.: `"Limeira"`, `"Campinas"`, `"Jundiaí"`, `"Sumaré"`, `"Americana"`, `"Paulínia"`) se informada na conversa; senão `null`.
 - `motivo_perda`: preencha **somente** quando `etapa_sugerida` for `"perdido"`, usando exatamente uma das opções: `"Preço / Concorrência"`, `"Fora da Região"`, `"Serviço Não Atendido"`, `"Sem Agenda / Prazo"`, `"Sem Resposta / Sumiu"`, `"Desistiu / Outro Motivo"`. Nos demais casos, `null`.
+- `data_servico_agendado`: preencha **somente** quando `etapa_sugerida` for `"servicoAgendado"` **E** houver data efetivamente combinada/confirmada entre cliente e equipe para a execução do serviço. Use o formato ISO 8601 no fuso de Brasília (`YYYY-MM-DDTHH:mm:00-03:00`, ex.: `"2026-12-18T14:00:00-03:00"`). Considere `data_atual_brasilia` no contexto e os timestamps das mensagens (em UTC) para resolver datas relativas como "amanhã", "sexta", "segunda que vem". Se combinarem apenas o período sem horário exato, use `09:00` para manhã (ou quando só houver o dia), `14:00` para tarde e `19:00` para noite. Se houver remarcação na conversa, use sempre a **última data confirmada**. Nos demais casos, use `null`.
 - `primeiro_nome_sugerido` e `sobrenome_sugerido`: preencha **somente** se o cliente informou explicitamente o próprio nome na conversa (apresentação ou dados de cadastro/agendamento). Caso contrário, `null`.
 - `nota_interna`: texto breve em português (1 a 3 frases objetivas) justificando a decisão quando a etapa for `"servicoAgendado"`, `"revisaoHumana"` ou `"perdido"` (ou `null` nos demais casos). Não inclua telefone, CPF ou endereço completo na nota.
 - `resumo_curto`: 1 frase curta resumindo o estado atual da negociação (sem dados sensíveis).
@@ -60,6 +61,7 @@ Escolha exatamente UMA das chaves abaixo:
   "tipo_imovel": "Residência (Casa)",
   "cidade": "Jundiaí",
   "motivo_perda": null,
+  "data_servico_agendado": null,
   "primeiro_nome_sugerido": null,
   "sobrenome_sugerido": null,
   "nota_interna": null,

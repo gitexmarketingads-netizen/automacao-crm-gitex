@@ -50,6 +50,8 @@ async function main() {
           cidade: resultado.decisao?.cidade,
           tipoImovel: resultado.decisao?.tipo_imovel,
           motivoPerda: resultado.decisao?.motivo_perda,
+          dataServicoAgendado: resultado.decisao?.data_servico_agendado,
+          agendamentoPlanejado: resultado.plano?.agendamento,
           resumo: resultado.decisao?.resumo_curto,
           nota: resultado.decisao?.nota_interna,
           aplicadoNoGHL: resultado.execucao?.modo,

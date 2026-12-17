@@ -9,6 +9,9 @@
           "maxDeliveries": 6
         }
       ]
+    },
+    "api/followup-rodada.js": {
+      "maxDuration": 60
     }
   }
 }

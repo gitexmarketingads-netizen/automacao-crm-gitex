@@ -25,6 +25,13 @@
       "b78bfbd5-ff16-48de-90b3-f328b39a3b30",
       "c697c264-36d3-4060-88b7-4a0953358798"
     ],
+    "calendarios": {
+      "servicoAgendado": {
+        "calendarId": "JrJkAlqENAqAeswezEEH",
+        "duracaoMinutos": 60,
+        "tituloPadrao": "Serviço Agendado"
+      }
+    },
     "atendentes": {
       "dayane": {
         "userId": "ysUHNyKRM05zPHX2goOq",
@@ -40,6 +47,36 @@
         "userId": "Fon2MW15TTYBirpDVlzA",
         "nome": "Rodrigo Gerente",
         "apelidos": ["rodrigo"]
+      }
+    },
+    "grupoAvisos": {
+      "nome": "GITEX avisos GRUPO",
+      "contactId": "pQmNZP8JCfszidEvEaq0",
+      "conversationId": "6FEe9QETaEjxSBRK8F93",
+      "jid": "120363414638464983@g.us"
+    }
+  },
+  "followup": {
+    "assinatura": "*Bia - Atendimento:*",
+    "timezone": "America/Sao_Paulo",
+    "janelaComercial": {
+      "segundaASexta": { "inicio": "08:00", "fim": "18:00" },
+      "sabado": { "inicio": "08:00", "fim": "12:00" },
+      "domingo": null
+    },
+    "alertaDelayMinutos": 15,
+    "alertaVacuoHorasUteis": 4,
+    "maxPorRodada": 5,
+    "reguas": {
+      "orcamentoEnviado": {
+        "ativa": true,
+        "toquesHorasUteis": [10, 30, 50],
+        "baixaHorasUteis": 60
+      },
+      "novoLead": {
+        "ativa": true,
+        "toquesHorasUteis": [4, 20],
+        "baixaHorasUteis": 36
       }
     }
   },

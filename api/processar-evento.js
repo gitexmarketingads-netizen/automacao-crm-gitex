@@ -4,6 +4,7 @@ import { criarBanco, criarRepositorio } from "../lib/banco.js";
 import { getClienteConfig, getFeatureFlags } from "../lib/config.js";
 import { criarClienteGHL } from "../lib/ghl.js";
 import { analisarConversaComIA } from "../lib/ia.js";
+import { tratarRespostaFollowupAtivo } from "../lib/followup-motor.js";
 import {
   aplicarPlanoNoGHL,
   avaliarElegibilidadeContato,
@@ -14,6 +15,21 @@ import { prepararHistoricoParaIA, sanitizarDecisaoParaBanco } from "../lib/priva
 
 const flagsIniciais = getFeatureFlags();
 const queue = new QueueClient({ region: flagsIniciais.queueRegion });
+
+function formatarDataAtualBrasilia(data = new Date()) {
+  const partes = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    weekday: "long",
+    hour12: false,
+  }).formatToParts(data);
+  const p = Object.fromEntries(partes.map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} (${p.weekday}) GMT-03:00`;
+}
 
 function hashContato(contactId) {
   return crypto.createHash("sha256").update(String(contactId || "")).digest("hex").slice(0, 12);
@@ -105,7 +121,26 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
       Object.entries(config.ghl.etapas).find(([, id]) => id === selecao.oportunidade.pipelineStageId)?.[0] ||
       "desconhecida";
 
+    // 4a. Tratar resposta de follow-up ativo da Bia (4 ramos + alerta emergencial 15 min) e cancelar alertas se equipe respondeu
+    let respostaFollowup = null;
+    try {
+      respostaFollowup = await tratarRespostaFollowupAtivo({
+        ghl,
+        repo,
+        contact,
+        oportunidade: selecao.oportunidade,
+        etapaAtualChave,
+        messages,
+        config,
+        flags,
+        modoSomenteLeitura: modoSomenteLeituraLocal,
+      });
+    } catch (errFollowup) {
+      console.error("[followup-resposta] Erro não-bloqueante:", errFollowup.message);
+    }
+
     const contextoAtual = {
+      data_atual_brasilia: formatarDataAtualBrasilia(),
       etapa_atual: etapaAtualChave,
       valor_atual: selecao.oportunidade.monetaryValue || 0,
       possui_proprietario: Boolean(selecao.oportunidade.assignedTo),
@@ -151,7 +186,9 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
       execucao.contatoAtualizado ||
         execucao.camposOportunidadeAtualizados ||
         execucao.etapaMovida ||
-        execucao.notaCriada
+        execucao.notaCriada ||
+        execucao.agendamentoCriado ||
+        execucao.agendamentoAtualizado
     );
 
     // 8. Salvar resumo sanitizado no Neon (sem conversa integral e sem nomes em claro)
@@ -215,6 +252,7 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
         camposOpp: Object.keys(plano.oppCamposPatch),
         camposContato: Object.keys(plano.contactPatch),
         temNota: Boolean(plano.nota),
+        agendamento: plano.agendamento || null,
       },
       execucao,
     };

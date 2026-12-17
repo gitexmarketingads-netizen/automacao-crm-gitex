@@ -10,7 +10,9 @@
     "test": "node --test",
     "db:init": "node --env-file=.env scripts/db-init.js",
     "db:previews": "node --env-file=.env scripts/listar-previews.js",
-    "test:previa": "node --env-file=.env scripts/testar-previa-real.js"
+    "test:previa": "node --env-file=.env scripts/testar-previa-real.js",
+    "higiene:previa": "node --env-file=.env scripts/rodar-higiene.js",
+    "higiene:aplicar": "node --env-file=.env scripts/rodar-higiene.js --aplicar"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

@@ -9,7 +9,7 @@ async function main() {
     SELECT table_name
     FROM information_schema.tables
     WHERE table_schema = 'public'
-      AND table_name IN ('crm_preview_estado', 'crm_preview_resultados')
+      AND table_name LIKE 'crm_%'
     ORDER BY table_name
   `;
 
