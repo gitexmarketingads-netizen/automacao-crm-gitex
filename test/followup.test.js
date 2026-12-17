@@ -9,6 +9,7 @@ import {
 import {
   calcularAncoraHumana,
   decidirProximoPassoFollowup,
+  ehFechamentoCurtoCliente,
   processarAlertasEmergenciaisPendentes,
 } from "../lib/followup-motor.js";
 import {
@@ -132,9 +133,19 @@ test("Alerta emergencial 15 min: cancela se equipe já respondeu; envia se ainda
   assert.equal(enviados.length, 1);
   assert.equal(enviados[0].contactId, "pQmNZP8JCfszidEvEaq0");
   assert.ok(enviados[0].message.includes("RECLAMAÇÃO / ATENÇÃO IMEDIATA"));
+  assert.ok(enviados[0].message.includes("(19) 99888-7777"));
   assert.ok(enviados[0].message.includes("https://wa.me/5519998887777"));
   assert.ok(enviados[0].message.includes("Preciso de retorno urgente!"));
   assert.ok(!enviados[0].message.includes("🦋"));
   assert.deepEqual(statusMarcados[0], { id: 1, status: "cancelado", motivo: "equipe_ja_respondeu" });
   assert.deepEqual(statusMarcados[1], { id: 2, status: "enviado", motivo: "enviado_grupo_avisos" });
+});
+
+test("Fechamento curto do cliente ('Obg!', 'Ok', '👍') não bloqueia follow-up", () => {
+  assert.equal(ehFechamentoCurtoCliente({ direction: "inbound", body: "Obg!" }), true);
+  assert.equal(ehFechamentoCurtoCliente({ direction: "inbound", body: "Ok 👍" }), true);
+  assert.equal(ehFechamentoCurtoCliente({ direction: "inbound", body: "🙏" }), true);
+  assert.equal(ehFechamentoCurtoCliente({ direction: "inbound", body: "Combinado, obrigado." }), false);
+  assert.equal(ehFechamentoCurtoCliente({ direction: "inbound", body: "Qual horário vocês têm?" }), false);
+  assert.equal(ehFechamentoCurtoCliente({ direction: "inbound", body: "Quero fechar!" }), false);
 });
