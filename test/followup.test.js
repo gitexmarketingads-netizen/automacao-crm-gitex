@@ -10,6 +10,7 @@ import {
   calcularAncoraHumana,
   decidirProximoPassoFollowup,
   ehFechamentoCurtoCliente,
+  ehPerguntaCliente,
   processarAlertasEmergenciaisPendentes,
 } from "../lib/followup-motor.js";
 import {
@@ -148,4 +149,8 @@ test("Fechamento curto do cliente ('Obg!', 'Ok', '👍') não bloqueia follow-up
   assert.equal(ehFechamentoCurtoCliente({ direction: "inbound", body: "Combinado, obrigado." }), false);
   assert.equal(ehFechamentoCurtoCliente({ direction: "inbound", body: "Qual horário vocês têm?" }), false);
   assert.equal(ehFechamentoCurtoCliente({ direction: "inbound", body: "Quero fechar!" }), false);
+
+  assert.equal(ehPerguntaCliente({ direction: "inbound", body: "Como funcionaria isso?" }), true);
+  assert.equal(ehPerguntaCliente({ direction: "inbound", body: "Obg!" }), false);
+  assert.equal(ehPerguntaCliente({ direction: "outbound", body: "Tudo bem?" }), false);
 });

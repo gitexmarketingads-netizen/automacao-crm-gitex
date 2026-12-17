@@ -64,7 +64,7 @@
       "sabado": { "inicio": "08:00", "fim": "12:00" },
       "domingo": null
     },
-    "alertaDelayMinutos": 15,
+    "alertaDelayMinutos": 20,
     "alertaVacuoHorasUteis": 4,
     "maxPorRodada": 5,
     "reguas": {
