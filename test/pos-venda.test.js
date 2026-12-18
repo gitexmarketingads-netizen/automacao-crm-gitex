@@ -110,11 +110,10 @@ test("calcularProximoToquePosVendaISO pula fim de semana e agenda 09:30 Brasíli
   assert.equal(calcularProximoToquePosVendaISO(sexta, 1), "2026-12-21T12:30:00.000Z");
 });
 
-test("montarMensagemToquePosVenda gera os 3 toques com assinatura *Camila - Pós-Venda:*", () => {
+test("montarMensagemToquePosVenda gera os 2 toques com assinatura *Camila - Pós-Venda:* (Toque 2 com link)", () => {
   const t1 = montarMensagemToquePosVenda({ toqueNumero: 1, contact: { firstName: "Carlos" }, config });
-  const t2 = montarMensagemToquePosVenda({ toqueNumero: 2, contact: { firstName: "Carlos" }, config });
-  const t3 = montarMensagemToquePosVenda({
-    toqueNumero: 3,
+  const t2 = montarMensagemToquePosVenda({
+    toqueNumero: 2,
     contact: { firstName: "Carlos" },
     googleReviewUrl: "https://g.page/r/CcfZi6OTKZm2EAE/review",
     config,
@@ -123,10 +122,11 @@ test("montarMensagemToquePosVenda gera os 3 toques com assinatura *Camila - Pós
   assert.match(t1, /^\*Camila - Pós-Venda:\*/);
   assert.match(t1, /Camila, do pós-venda da GITEX/);
   assert.match(t2, /^\*Camila - Pós-Venda:\*/);
-  assert.match(t3, /https:\/\/g\.page\/r\/CcfZi6OTKZm2EAE\/review/);
+  assert.match(t2, /Bom dia, Carlos! Tudo bem\?/);
+  assert.match(t2, /https:\/\/g\.page\/r\/CcfZi6OTKZm2EAE\/review/);
 });
 
-test("executarRodadaPosVenda envia Toque 1 e Toque 3 com link, e tratarRespostaPosVendaAtivo responde positivo", async () => {
+test("executarRodadaPosVenda envia Toque 1 e Toque 2 com link, e tratarRespostaPosVendaAtivo responde positivo", async () => {
   const enviadas = [];
   const estados = [];
 
@@ -153,7 +153,7 @@ test("executarRodadaPosVenda envia Toque 1 e Toque 3 com link, e tratarRespostaP
     async listarPosVendaProntosParaToque() {
       return [
         { opportunity_id: "opp-t1", contact_id: "c-1", toques_enviados: 0, status: "aguardando_toque_1" },
-        { opportunity_id: "opp-t3", contact_id: "c-2", toques_enviados: 2, status: "aguardando_resposta_2", ultimo_toque_em: "2026-12-15T12:00:00Z" },
+        { opportunity_id: "opp-t2", contact_id: "c-2", toques_enviados: 1, status: "aguardando_resposta_1", ultimo_toque_em: "2026-12-15T12:00:00Z" },
       ];
     },
     async atualizarPosVendaEstado(loc, oppId, dados) {
@@ -183,7 +183,7 @@ test("executarRodadaPosVenda envia Toque 1 e Toque 3 com link, e tratarRespostaP
 
   assert.equal(rodada.enviados, 2);
   assert.equal(estados.find((e) => e.oppId === "opp-t1")?.status, "aguardando_resposta_1");
-  assert.equal(estados.find((e) => e.oppId === "opp-t3")?.status, "link_enviado");
+  assert.equal(estados.find((e) => e.oppId === "opp-t2")?.status, "link_enviado");
 
   // Simula cliente respondendo positivamente ao Toque 1
   const resp = await tratarRespostaPosVendaAtivo({
