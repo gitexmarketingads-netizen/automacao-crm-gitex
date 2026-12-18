@@ -12,6 +12,7 @@ import {
   ehFechamentoCurtoCliente,
   ehPerguntaCliente,
   extrairBlocoUltimasMensagensCliente,
+  formatarTrechoUltimaMensagem,
   processarAlertasEmergenciaisPendentes,
   temTagChamarBia,
 } from "../lib/followup-motor.js";
@@ -130,6 +131,7 @@ test("Alerta emergencial 15 min: cancela se equipe já respondeu; envia se ainda
     flags: { followupAtivo: true },
     dryRun: false,
     agora: sexta10h,
+    resumirAlertaFn: async () => null,
   });
 
   assert.equal(res.canceladosEquipeRespondeu, 1);
@@ -227,12 +229,70 @@ test("Alerta emergencial: cancela silenciosamente se a oportunidade já foi marc
     flags: { followupAtivo: true },
     dryRun: false,
     agora: sexta10h,
+    resumirAlertaFn: async () => null,
   });
 
   assert.equal(res.canceladosOportunidadeEncerrada, 1);
   assert.equal(res.enviados, 0);
   assert.equal(enviados.length, 0);
   assert.deepEqual(statusMarcados[0], { id: 10, status: "cancelado", motivo: "oportunidade_encerrada" });
+});
+
+test("Trecho de alerta: limpa prefixo de áudio e preserva pergunta no final da transcrição", () => {
+  const audio =
+    "Audio Message.\nTranscription: Bom dia, tudo bem? A ideia é essa mesmo, porque o barro já foi tirado e agora é mais bater uma água mesmo e sugar aquela água suja, né? A ideia é essa mesmo. A gente vai jogando água com o nosso caminhão e o vácuo vai sugando aquela água suja e descartando ele mesmo. É dentro disso aí mesmo. Aí você consegue passar um valor aproximado para mim, então?";
+  const formatado = formatarTrechoUltimaMensagem(audio);
+  assert.ok(formatado.startsWith("[Áudio] Bom dia"));
+  assert.ok(formatado.includes("Aí você consegue passar um valor aproximado para mim, então?"));
+});
+
+test("Alerta emergencial com resumo contextual IA: envia Resumo enxuto sem colar transcrição bruta", async () => {
+  const enviados = [];
+  const repoMock = {
+    async listarAlertasProntos() {
+      return [
+        { id: 20, contact_id: "c_sid", opportunity_id: "opp_sid", tipo: "duvida_sem_resposta", resumo: "Pergunta em Orçamento Enviado" },
+      ];
+    },
+    async marcarAlertaStatus() {},
+  };
+  const ghlMock = {
+    locationId: "loc1",
+    async getOpportunity() {
+      return { id: "opp_sid", status: "open", pipelineStageId: "52dcf168-cc02-4406-88ed-63c6a7d701ba" };
+    },
+    async getRecentMessages() {
+      return {
+        messages: [
+          { direction: "outbound", body: "Conseguimos ir com o caminhão a vácuo sim." },
+          { direction: "inbound", body: "Audio Message.\nTranscription: Bom dia... Aí você consegue passar um valor aproximado para mim, então?" },
+        ],
+      };
+    },
+    async getContact() {
+      return { firstName: "Sidinei", phone: "+55 19 98275-7373" };
+    },
+    async sendMessage(payload) {
+      enviados.push(payload);
+    },
+  };
+
+  const sexta10h = new Date(montarTimestampBrasilia(2026, 12, 18, 10, 0));
+  const res = await processarAlertasEmergenciaisPendentes({
+    ghl: ghlMock,
+    repo: repoMock,
+    flags: { followupAtivo: true, alertaDelayMinutos: 20 },
+    dryRun: false,
+    agora: sexta10h,
+    resumirAlertaFn: async () =>
+      "Confirmou que o barro já foi retirado e precisa apenas lavar e sugar a água suja com caminhão a vácuo; pediu um valor aproximado.",
+  });
+
+  assert.equal(res.enviados, 1);
+  assert.equal(enviados.length, 1);
+  assert.ok(enviados[0].message.includes("*Resumo:* Confirmou que o barro já foi retirado"));
+  assert.ok(!enviados[0].message.includes("*Última mensagem:*"));
+  assert.ok(!enviados[0].message.includes("Audio Message."));
 });
 
 test("Acionamento manual por tag 'chamar-bia' libera mesmo com sem-follow ou em revisaoHumana", () => {
