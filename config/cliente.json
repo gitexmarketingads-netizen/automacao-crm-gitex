@@ -156,6 +156,15 @@
       "ghlContactFieldId": "H4XLZwFx9ztEoloSIA6v",
       "contactFieldKey": "contact.vencimento_garantia",
       "tipo": "DATE"
+    },
+    "statusIa": {
+      "ghlFieldId": "KLErtYboGfd4ekHW6uOv",
+      "fieldKey": "opportunity.status_ia",
+      "tipo": "SINGLE_OPTIONS",
+      "opcoes": [
+        "Follow-up Bia",
+        "Pós-venda Camila"
+      ]
     }
   },
   "posVenda": {
