@@ -3,6 +3,7 @@ import { criarBanco, criarRepositorio } from "../lib/banco.js";
 import { getClienteConfig } from "../lib/config.js";
 import { calcularGarantiaParaOportunidade, dataBrasiliaYYYYMMDD } from "../lib/garantia.js";
 import { criarClienteGHL } from "../lib/ghl.js";
+import { enriquecerMensagensComTranscricoes } from "../lib/transcricao.js";
 import { calcularProximoToquePosVendaISO } from "../lib/pos-venda-ia.js";
 
 function secretsMatch(provided, expected) {
@@ -122,9 +123,14 @@ export default async function handler(req, res) {
     await repo.encerrarFollowupPorContato(locationId, resolvedContactId, "ganho").catch(() => null);
 
     // Lê histórico de mensagens para detectar prazo de garantia citado pela atendente
-    const { messages } = await ghl.getRecentMessages(resolvedContactId, 40).catch(() => ({
+    const { messages: messagesBrutas } = await ghl.getRecentMessages(resolvedContactId, 40).catch(() => ({
       messages: [],
     }));
+    const { messages } = await enriquecerMensagensComTranscricoes({
+      locationId,
+      messages: messagesBrutas,
+      repo,
+    });
 
     const dataGanho = dataBrasiliaYYYYMMDD();
     const calculo = await calcularGarantiaParaOportunidade({

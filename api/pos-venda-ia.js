@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { criarBanco, criarRepositorio } from "../lib/banco.js";
 import { getClienteConfig, getFeatureFlags } from "../lib/config.js";
 import { criarClienteGHL } from "../lib/ghl.js";
+import { enriquecerMensagensComTranscricoes } from "../lib/transcricao.js";
 import {
   extrairSnapshotPosVenda,
   gerarDecisaoPosVenda,
@@ -118,7 +119,14 @@ export default async function handler(req, res) {
     const payloadMsg =
       payloadMsgCandidates.find((v) => typeof v === "string" && v.trim().length > 0)?.trim() || "";
 
-    const { messages } = await ghl.getRecentMessages(contactId, 20).catch(() => ({ messages: [] }));
+    const { messages: messagesBrutas } = await ghl.getRecentMessages(contactId, 20).catch(() => ({
+      messages: [],
+    }));
+    const { messages } = await enriquecerMensagensComTranscricoes({
+      locationId,
+      messages: messagesBrutas,
+      repo,
+    });
     const snapshot = extrairSnapshotPosVenda(messages, flags.googleReviewUrl);
 
     const clientMessage = snapshot.groupedInbound || payloadMsg || snapshot.latestInbound || "";

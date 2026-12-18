@@ -11,6 +11,7 @@ import {
   decidirProximoPassoFollowup,
   ehFechamentoCurtoCliente,
   ehPerguntaCliente,
+  extrairBlocoUltimasMensagensCliente,
   processarAlertasEmergenciaisPendentes,
 } from "../lib/followup-motor.js";
 import {
@@ -176,4 +177,58 @@ test("Intervalo mínimo entre toques: lead antigo do backlog NÃO recebe Toque 2
   });
   assert.equal(liberado.acao, "enviar_toque");
   assert.equal(liberado.toqueNumero, 2);
+});
+
+test("Bloco de mensagens seguidas do cliente: junta todas as bolhas inbound após o follow-up", () => {
+  const msgs = [
+    { id: "m1", direction: "outbound", body: "*Bia - Atendimento:*\nOi Fernanda, consegue me informar a metragem?" },
+    { id: "m2", direction: "inbound", body: "Já finalizei este tema" },
+    { id: "m3", direction: "inbound", body: "Muito obrigada" },
+  ];
+  const bloco = extrairBlocoUltimasMensagensCliente(msgs);
+  assert.equal(bloco.mensagens.length, 2);
+  assert.equal(bloco.texto, "Já finalizei este tema\nMuito obrigada");
+});
+
+test("Alerta emergencial: cancela silenciosamente se a oportunidade já foi marcada como Perdido/lost", async () => {
+  const enviados = [];
+  const statusMarcados = [];
+
+  const repoMock = {
+    async listarAlertasProntos() {
+      return [
+        { id: 10, contact_id: "c_lost", opportunity_id: "opp_lost", tipo: "duvida_sem_resposta", resumo: "Teste" },
+      ];
+    },
+    async marcarAlertaStatus(id, status, motivo) {
+      statusMarcados.push({ id, status, motivo });
+    },
+  };
+
+  const ghlMock = {
+    locationId: "loc1",
+    async getOpportunity() {
+      return { id: "opp_lost", status: "lost", pipelineStageId: "c697c264-36d3-4060-88b7-4a0953358798" };
+    },
+    async getRecentMessages() {
+      return { messages: [{ direction: "inbound", body: "Muito obrigada" }] };
+    },
+    async sendMessage(payload) {
+      enviados.push(payload);
+    },
+  };
+
+  const sexta10h = new Date(montarTimestampBrasilia(2026, 12, 18, 10, 0));
+  const res = await processarAlertasEmergenciaisPendentes({
+    ghl: ghlMock,
+    repo: repoMock,
+    flags: { followupAtivo: true },
+    dryRun: false,
+    agora: sexta10h,
+  });
+
+  assert.equal(res.canceladosOportunidadeEncerrada, 1);
+  assert.equal(res.enviados, 0);
+  assert.equal(enviados.length, 0);
+  assert.deepEqual(statusMarcados[0], { id: 10, status: "cancelado", motivo: "oportunidade_encerrada" });
 });

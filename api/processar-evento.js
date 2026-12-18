@@ -13,6 +13,7 @@ import {
   selecionarOportunidadeAlvo,
 } from "../lib/movimentacao.js";
 import { prepararHistoricoParaIA, sanitizarDecisaoParaBanco } from "../lib/privacidade.js";
+import { enriquecerMensagensComTranscricoes } from "../lib/transcricao.js";
 
 const flagsIniciais = getFeatureFlags();
 const queue = new QueueClient({ region: flagsIniciais.queueRegion });
@@ -83,7 +84,12 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
       .catch(() => null);
 
     if (posVendaSessao) {
-      const { messages: msgsPosVenda } = await ghl.getRecentMessages(contactId, 20);
+      const { messages: msgsPosVendaBrutas } = await ghl.getRecentMessages(contactId, 20);
+      const { messages: msgsPosVenda } = await enriquecerMensagensComTranscricoes({
+        locationId,
+        messages: msgsPosVendaBrutas,
+        repo,
+      });
       const resPosVenda = await tratarRespostaPosVendaAtivo({
         ghl,
         repo,
@@ -126,8 +132,13 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
       };
     }
 
-    // 3. Ler histórico de mensagens
-    const { messages } = await ghl.getRecentMessages(contactId, 40);
+    // 3. Ler histórico de mensagens e transcrever áudios que o Stevo/Groq não transcreveu (backup)
+    const { messages: messagesBrutas } = await ghl.getRecentMessages(contactId, 40);
+    const { messages, estatisticas: transcricaoBackup } = await enriquecerMensagensComTranscricoes({
+      locationId,
+      messages: messagesBrutas,
+      repo,
+    });
     const historicoLinhas = prepararHistoricoParaIA(messages, 35);
     if (historicoLinhas.length === 0) {
       return { status: "ignorado", motivo: "sem_mensagens_uteis" };
@@ -239,6 +250,7 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
         atendenteSugerido: decisao.atendente_responsavel,
         camposAlterados: Object.keys(plano.oppCamposPatch),
         contatoCamposAlterados: Object.keys(plano.contactPatch),
+        transcricaoBackup,
         execucao,
       },
     });
