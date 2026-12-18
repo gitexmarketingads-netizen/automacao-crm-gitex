@@ -163,11 +163,11 @@ test("Fechamento curto do cliente ('Obg!', 'Ok', '👍') não bloqueia follow-up
 test("Intervalo mínimo entre toques: lead antigo do backlog NÃO recebe Toque 2 em 20 min", () => {
   const t1Ms = montarTimestampBrasilia(2026, 12, 17, 11, 41);
   const vinteMinDepois = montarTimestampBrasilia(2026, 12, 17, 12, 1);
-  const umDiaUtilDepois = montarTimestampBrasilia(2026, 12, 18, 12, 1); // +10h úteis
+  const duasHorasDepois = montarTimestampBrasilia(2026, 12, 17, 13, 45); // > 2h úteis
 
   const bloqueado = decidirProximoPassoFollowup({
     stageChave: "orcamentoEnviado",
-    horasUteis: 45, // lead antigo do backlog (> 30h do Toque 2)
+    horasUteis: 45, // lead antigo do backlog (> 5h do Toque 2)
     estadoAtual: { status: "ativo", toques_enviados: 1, ultimo_toque_em: new Date(t1Ms).toISOString() },
     agoraMs: vinteMinDepois,
   });
@@ -175,9 +175,9 @@ test("Intervalo mínimo entre toques: lead antigo do backlog NÃO recebe Toque 2
 
   const liberado = decidirProximoPassoFollowup({
     stageChave: "orcamentoEnviado",
-    horasUteis: 55,
+    horasUteis: 47,
     estadoAtual: { status: "ativo", toques_enviados: 1, ultimo_toque_em: new Date(t1Ms).toISOString() },
-    agoraMs: umDiaUtilDepois,
+    agoraMs: duasHorasDepois,
   });
   assert.equal(liberado.acao, "enviar_toque");
   assert.equal(liberado.toqueNumero, 2);

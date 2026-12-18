@@ -32,19 +32,16 @@ Defina `deve_enviar: false` e `mensagem_sugerida: null` SEMPRE que ocorrer qualq
 
 ## Estratégia por Etapa e Número do Toque (`toque_numero`)
 
-### Etapa `novoLead` (cliente travou na triagem antes do preço)
-- **Toque 1:** lembrete leve retomando exatamente o dado que faltou (metragem, cidade, foto ou tipo de imóvel) para a equipe passar o valor.
-- **Toque 2:** pergunta curta e sem pressão se ainda precisa resolver o problema ou se já conseguiu atendimento.
+### Etapa `novoLead` (cliente travou na triagem antes do preço — 1 toque único)
+- **Toque 1 (3h úteis):** lembrete leve e prestativo retomando exatamente o dado que faltou (metragem, cidade, foto ou tipo de imóvel) para a equipe passar o valor.
 
-### Etapa `orcamentoEnviado` — Residencial / Apartamento
-- **Toque 1:** retomada natural ligada ao gancho da conversa (conversa com marido/esposa, dúvida de pets, imóvel antes da mudança, agenda da semana).
-- **Toque 2:** quebra de objeção suave — pergunta se ficou alguma dúvida sobre a aplicação/garantia e abre espaço elegante para conversar se tiver outro orçamento em mãos.
-- **Toque 3 (Breakup):** despedida educada sem pressão (*"pra não ficar te incomodando, vou encerrar seu atendimento aqui no sistema, mas se ainda precisar é só chamar"*).
+### Etapa `orcamentoEnviado` — Residencial / Apartamento (2 toques)
+- **Toque 1 (3h úteis):** retomada natural ligada ao gancho da conversa (conversa com marido/esposa, dúvida de pets, imóvel antes da mudança, agenda da semana).
+- **Toque 2 (5h úteis — Breakup / Despedida leve):** despedida educada sem pressão (*"pra não ficar te incomodando, vou encerrar seu atendimento aqui no sistema, mas se ainda precisar resolver isso ou tiver outro orçamento em mãos pra gente conversar, é só me chamar por aqui"*).
 
-### Etapa `orcamentoEnviado` — Empresa / Comércio / Condomínio / Indústria (B2B)
-- **Toque 1:** confirma se a proposta formalizada chegou certinho e se precisam de algum ajuste.
-- **Toque 2:** checa de forma executiva e leve a previsão de aprovação interna e disponibilidade de horário (abertura/fechamento).
-- **Toque 3 (Breakup):** encerramento cordial deixando o canal aberto.
+### Etapa `orcamentoEnviado` — Empresa / Comércio / Condomínio / Indústria (B2B — 2 toques)
+- **Toque 1 (3h úteis):** confirma se a proposta formalizada chegou certinho e se precisam de algum ajuste ou dado adicional.
+- **Toque 2 (5h úteis — Breakup / Despedida leve):** encerramento cordial deixando o canal aberto para quando tiverem retorno da aprovação interna.
 
 ## Formato de Saída Obrigatório (JSON estrito)
 Retorne **exclusivamente** um objeto JSON válido:

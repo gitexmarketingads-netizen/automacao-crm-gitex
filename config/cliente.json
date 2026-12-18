@@ -77,13 +77,17 @@
     "reguas": {
       "orcamentoEnviado": {
         "ativa": true,
-        "toquesHorasUteis": [10, 30, 50],
-        "baixaHorasUteis": 60
+        "toquesHorasUteis": [3, 5],
+        "intervaloMinimoEntreToquesHorasUteis": 2,
+        "folgaTtlAposUltimoToqueHorasUteis": 1,
+        "baixaHorasUteis": 6
       },
       "novoLead": {
         "ativa": true,
-        "toquesHorasUteis": [4, 20],
-        "baixaHorasUteis": 36
+        "toquesHorasUteis": [3],
+        "intervaloMinimoEntreToquesHorasUteis": 3,
+        "folgaTtlAposUltimoToqueHorasUteis": 5,
+        "baixaHorasUteis": 8
       }
     }
   },
