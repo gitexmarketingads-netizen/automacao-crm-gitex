@@ -67,4 +67,19 @@ test("montarPlanoDeAcoes adiciona data/hora no titulo em servicoAgendado e atual
     },
   });
   assert.equal(plano3.oppCamposPatch.name, undefined);
+
+  // Visita Agendada também recebe data/hora no título e título "Visita Agendada" no calendário
+  const planoVisita = montarPlanoDeAcoes({
+    contact: { id: "c2", firstName: "Angelica", city: "Limeira" },
+    oportunidade: { ...oportunidade, id: "o2", name: "Angelica" },
+    decisao: {
+      etapa_sugerida: "visitaAgendada",
+      data_servico_agendado: "2026-12-19T10:00:00-03:00",
+      servico: "Descupinização",
+      praga: "Cupim",
+      valor_orcado: null,
+    },
+  });
+  assert.equal(planoVisita.oppCamposPatch.name, "Angelica - 19/12 - 10:00");
+  assert.equal(planoVisita.agendamento?.title, "Visita Agendada: Descupinização - Cupim");
 });
