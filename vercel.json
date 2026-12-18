@@ -24,6 +24,9 @@
     },
     "api/pos-venda-rodada.js": {
       "maxDuration": 60
+    },
+    "api/reconciliar-lid.js": {
+      "maxDuration": 60
     }
   }
 }

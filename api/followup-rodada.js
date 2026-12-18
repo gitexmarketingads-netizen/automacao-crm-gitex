@@ -2,6 +2,7 @@ import { criarBanco, criarRepositorio } from "../lib/banco.js";
 import { getClienteConfig, getFeatureFlags } from "../lib/config.js";
 import { executarRodadaFollowup } from "../lib/followup-motor.js";
 import { criarClienteGHL } from "../lib/ghl.js";
+import { executarReconciliacaoLid } from "../lib/reconciliar-lid.js";
 
 function queryTrue(val) {
   return ["1", "true", "sim", "yes", "on"].includes(String(val || "").trim().toLowerCase());
@@ -39,6 +40,23 @@ export default async function handler(req, res) {
   const dryRun = dryParam || !flags.followupAtivo;
 
   try {
+    // 0. Higiene de contatos +1800555 (WhatsApp LID no Stevo) via uazapiGO / Orkesio em modo somente leitura (roda 24/7)
+    const lidFlagRaw = String(process.env.CRM_RECONCILIAR_LID_ATIVO ?? "true").trim().toLowerCase();
+    const lidAtivo =
+      !["0", "false", "off", "nao", "não"].includes(lidFlagRaw) &&
+      Boolean(process.env.UAZAPI_URL && process.env.UAZAPI_TOKEN);
+
+    const reconciliacaoLid = lidAtivo
+      ? await executarReconciliacaoLid({
+          dry: dryParam,
+          excluirDuplicado: true,
+          limit: 8,
+          maxChats: 50,
+          limiteTempoMs: 15_000,
+          inicioMs: Date.now(),
+        }).catch((err) => ({ ok: false, erro: String(err?.message || err).slice(0, 180) }))
+      : { ok: true, executada: false, motivo: "uazapi_desativada" };
+
     const repo = criarRepositorio(criarBanco());
     await repo.garantirEstrutura();
     const ghl = criarClienteGHL();
@@ -64,10 +82,11 @@ export default async function handler(req, res) {
         baixasAplicadas: resumo.baixasAplicadas,
         alertas: resumo.alertas,
         erros: resumo.erros,
+        reconciliacaoLid: reconciliacaoLid?.contadores || reconciliacaoLid?.motivo || null,
       })
     );
 
-    return res.status(200).json({ ok: true, ...resumo });
+    return res.status(200).json({ ok: true, reconciliacaoLid, ...resumo });
   } catch (err) {
     console.error("[followup-rodada] Falha:", err.message);
     return res.status(500).json({ ok: false, error: "Falha ao executar rodada de follow-up" });
