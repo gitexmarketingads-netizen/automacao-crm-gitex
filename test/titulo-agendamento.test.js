@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  formatarDataHoraCurtaBrasilia,
+  extrairNomeBaseOportunidade,
+  montarPlanoDeAcoes,
+} from "../lib/movimentacao.js";
+
+test("formatarDataHoraCurtaBrasilia formata DD/MM - HH:mm em America/Sao_Paulo", () => {
+  assert.equal(formatarDataHoraCurtaBrasilia("2026-12-18T09:00:00-03:00"), "18/12 - 09:00");
+  assert.equal(formatarDataHoraCurtaBrasilia("2026-12-22T17:30:00.000Z"), "22/12 - 14:30");
+  assert.equal(formatarDataHoraCurtaBrasilia("invalida"), null);
+});
+
+test("extrairNomeBaseOportunidade remove sufixo antigo de data/hora sem duplicar", () => {
+  assert.equal(extrairNomeBaseOportunidade("Gustavo Mattos - 18/12 - 09:00"), "Gustavo Mattos");
+  assert.equal(extrairNomeBaseOportunidade("Ana Paula"), "Ana Paula");
+});
+
+test("montarPlanoDeAcoes adiciona data/hora no titulo em servicoAgendado e atualiza em remarcacao", () => {
+  const contact = { id: "c1", firstName: "Gustavo", lastName: "Mattos", city: "Santa Gertrudes" };
+  const oportunidade = {
+    id: "o1",
+    name: "Gustavo Mattos",
+    pipelineStageId: "52dcf168-cc02-4406-88ed-63c6a7d701ba",
+    source: "Google",
+    customFields: [],
+  };
+
+  const plano1 = montarPlanoDeAcoes({
+    contact,
+    oportunidade,
+    decisao: {
+      etapa_sugerida: "servicoAgendado",
+      data_servico_agendado: "2026-12-18T09:00:00-03:00",
+      servico: "Dedetização",
+      praga: "Geral / Preventivo",
+      valor_orcado: 980,
+    },
+  });
+  assert.equal(plano1.oppCamposPatch.name, "Gustavo Mattos - 18/12 - 09:00");
+
+  // Remarcação: substitui data antiga sem duplicar
+  const plano2 = montarPlanoDeAcoes({
+    contact,
+    oportunidade: { ...oportunidade, name: "Gustavo Mattos - 18/12 - 09:00" },
+    decisao: {
+      etapa_sugerida: "servicoAgendado",
+      data_servico_agendado: "2026-12-22T14:30:00-03:00",
+      servico: "Dedetização",
+      praga: "Geral / Preventivo",
+      valor_orcado: 980,
+    },
+  });
+  assert.equal(plano2.oppCamposPatch.name, "Gustavo Mattos - 22/12 - 14:30");
+
+  // Sem mudança quando data é a mesma
+  const plano3 = montarPlanoDeAcoes({
+    contact,
+    oportunidade: { ...oportunidade, name: "Gustavo Mattos - 22/12 - 14:30" },
+    decisao: {
+      etapa_sugerida: "servicoAgendado",
+      data_servico_agendado: "2026-12-22T14:30:00-03:00",
+      servico: "Dedetização",
+      praga: "Geral / Preventivo",
+      valor_orcado: 980,
+    },
+  });
+  assert.equal(plano3.oppCamposPatch.name, undefined);
+});
