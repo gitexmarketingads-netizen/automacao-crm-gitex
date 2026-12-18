@@ -4,8 +4,12 @@ import { criarBanco, criarRepositorio } from "../lib/banco.js";
 import { getClienteConfig, getFeatureFlags } from "../lib/config.js";
 import { criarClienteGHL } from "../lib/ghl.js";
 import { analisarConversaComIA } from "../lib/ia.js";
-import { tratarRespostaFollowupAtivo } from "../lib/followup-motor.js";
-import { tratarRespostaPosVendaAtivo } from "../lib/pos-venda-ia.js";
+import {
+  ehMensagemDaBia,
+  filtrarMensagensReais,
+  tratarRespostaFollowupAtivo,
+} from "../lib/followup-motor.js";
+import { ehMensagemDaCamila, tratarRespostaPosVendaAtivo } from "../lib/pos-venda-ia.js";
 import {
   aplicarPlanoNoGHL,
   avaliarElegibilidadeContato,
@@ -156,6 +160,16 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
 
     if (job.recheck && job._ultimaMensagemAnterior && job._ultimaMensagemAnterior === ultimaMsgId) {
       return { status: "ignorado", motivo: "recheck_sem_nova_mensagem" };
+    }
+
+    // Não reclassificar o card quando o evento foi disparado por uma mensagem automática da Bia ou da Camila
+    const reaisParaCheck = filtrarMensagensReais(messages);
+    const ultimaRealCheck = reaisParaCheck[reaisParaCheck.length - 1];
+    if (ehMensagemDaBia(ultimaRealCheck) || ehMensagemDaCamila(ultimaRealCheck)) {
+      if (!modoSomenteLeituraLocal) {
+        await repo.marcarProcessado(locationId, contactId, leaseId, ultimaMsgId);
+      }
+      return { status: "ignorado", motivo: "ultima_mensagem_automatica_ia" };
     }
 
     // 4. Montar contexto atual do card (sem PII)
