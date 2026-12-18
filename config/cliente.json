@@ -72,6 +72,8 @@
       "domingo": null
     },
     "alertaDelayMinutos": 20,
+    "alertaPromessaMinutos": 60,
+    "alertaJanelaMaximaHoras": 48,
     "alertaVacuoHorasUteis": 4,
     "maxPorRodada": 5,
     "reguas": {

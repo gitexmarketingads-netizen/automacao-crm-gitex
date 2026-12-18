@@ -11,8 +11,10 @@ import {
   decidirProximoPassoFollowup,
   ehFechamentoCurtoCliente,
   ehPerguntaCliente,
+  executarRodadaFollowup,
   extrairBlocoUltimasMensagensCliente,
   formatarTrechoUltimaMensagem,
+  parecePromessaRetornoEquipe,
   processarAlertasEmergenciaisPendentes,
   temTagChamarBia,
 } from "../lib/followup-motor.js";
@@ -323,4 +325,200 @@ test("Acionamento manual por tag 'chamar-bia' libera mesmo com sem-follow ou em 
     forcarManual: true,
   });
   assert.equal(bloqueadoEquipe.liberado, false);
+});
+
+test("Pré-filtro de promessa da equipe: detecta promessas pendentes e ignora encerramentos/Bia", () => {
+  assert.equal(
+    parecePromessaRetornoEquipe({ direction: "outbound", body: "Vou pedir para o técnico ver e já te respondo" }),
+    true
+  );
+  assert.equal(
+    parecePromessaRetornoEquipe({ direction: "outbound", body: "Só um minutinho que já te passo o valor" }),
+    true
+  );
+  assert.equal(
+    parecePromessaRetornoEquipe({ direction: "outbound", body: "Combinado, ficamos à disposição!" }),
+    false
+  );
+  assert.equal(
+    parecePromessaRetornoEquipe({
+      direction: "outbound",
+      body: "*Bia - Atendimento:*\nOi, já te passo novidades!",
+    }),
+    false
+  );
+  assert.equal(
+    parecePromessaRetornoEquipe({ direction: "inbound", body: "Já te respondo" }),
+    false
+  );
+});
+
+test("Alerta de promessa pendente: envia em Serviço Agendado se ninguém voltou; cancela se equipe mandou nova msg", async () => {
+  const enviados = [];
+  const statusMarcados = [];
+
+  const repoMock = {
+    async listarAlertasProntos() {
+      return [
+        {
+          id: 31,
+          contact_id: "c_agendado",
+          opportunity_id: "opp_agendado",
+          tipo: "promessa_equipe_pendente",
+          resumo: "A equipe avisou que ia confirmar com o técnico e voltar com a resposta.",
+          chave_dedup: "promessa:opp_agendado:m_promessa",
+        },
+        {
+          id: 32,
+          contact_id: "c_voltou",
+          opportunity_id: "opp_voltou",
+          tipo: "promessa_equipe_pendente",
+          resumo: "A equipe avisou que ia verificar e retornar.",
+          chave_dedup: "promessa:opp_voltou:m_promessa_2",
+        },
+      ];
+    },
+    async marcarAlertaStatus(id, status, motivo) {
+      statusMarcados.push({ id, status, motivo });
+    },
+  };
+
+  const ghlMock = {
+    locationId: "loc1",
+    async getOpportunity(oid) {
+      // Serviço Agendado aberto NÃO deve cancelar o alerta!
+      return { id: oid, status: "open", pipelineStageId: "2ce04cf4-077b-49f7-9105-ea59e261b506" };
+    },
+    async getRecentMessages(cid) {
+      if (cid === "c_agendado") {
+        return {
+          messages: [
+            { id: "m_promessa", direction: "outbound", body: "Vou ver com o técnico e já te respondo" },
+          ],
+        };
+      }
+      return {
+        messages: [
+          { id: "m_promessa_2", direction: "outbound", body: "Vou ver com o técnico e já te respondo" },
+          { id: "m_nova", direction: "outbound", body: "Pronto! O técnico confirmou amanhã às 9h." },
+        ],
+      };
+    },
+    async getContact() {
+      return { firstName: "Carlos", phone: "+55 19 99777-6666" };
+    },
+    async sendMessage(payload) {
+      enviados.push(payload);
+    },
+  };
+
+  const sexta10h = new Date(montarTimestampBrasilia(2026, 12, 18, 10, 0));
+  const res = await processarAlertasEmergenciaisPendentes({
+    ghl: ghlMock,
+    repo: repoMock,
+    flags: { followupAtivo: true, alertaPromessaMinutos: 60 },
+    dryRun: false,
+    agora: sexta10h,
+  });
+
+  assert.equal(res.enviados, 1);
+  assert.equal(res.canceladosEquipeRespondeu, 1);
+  assert.equal(enviados.length, 1);
+  assert.ok(enviados[0].message.includes("RETORNO PROMETIDO PENDENTE"));
+  assert.ok(enviados[0].message.includes("há mais de 60 min"));
+  assert.deepEqual(statusMarcados[0], { id: 31, status: "enviado", motivo: "enviado_grupo_avisos" });
+  assert.deepEqual(statusMarcados[1], { id: 32, status: "cancelado", motivo: "equipe_ja_respondeu" });
+});
+
+test("Radar de SLA: detecta resposta sem '?' em Serviço Agendado e promessa pendente sem disparar Bia", async () => {
+  const agoraMs = montarTimestampBrasilia(2026, 12, 18, 15, 0);
+  const ha30Min = new Date(agoraMs - 30 * 60 * 1000).toISOString();
+  const ha75Min = new Date(agoraMs - 75 * 60 * 1000).toISOString();
+  const agendados = [];
+  const ignorados = [];
+
+  const repoMock = {
+    async listarAlertasProntos() {
+      return [];
+    },
+    async obterFollowupEstado() {
+      return null;
+    },
+    async existeAlertaPorChave() {
+      return null;
+    },
+    async agendarAlertaEmergencial(payload) {
+      agendados.push(payload);
+    },
+    async registrarAlertaIgnorado(payload) {
+      ignorados.push(payload);
+    },
+  };
+
+  const ghlMock = {
+    locationId: "loc1",
+    async getOpportunitiesByStage(_pid, stageId) {
+      // Serviço Agendado: cliente respondeu sem '?' há 30 min
+      if (stageId === "2ce04cf4-077b-49f7-9105-ea59e261b506") {
+        return [{ id: "opp_sa", contactId: "c_sa", status: "open", updatedAt: ha30Min }];
+      }
+      // Novo Lead: atendente prometeu ver com técnico há 75 min
+      if (stageId === "ccad8f3a-31cf-4829-9121-03862a62a31f") {
+        return [{ id: "opp_nl", contactId: "c_nl", status: "open", updatedAt: ha75Min }];
+      }
+      return [];
+    },
+    async getContact(cid) {
+      return { id: cid, firstName: cid === "c_sa" ? "Lillyan" : "Fernando", tags: ["google"] };
+    },
+    async getRecentMessages(cid) {
+      if (cid === "c_sa") {
+        return {
+          messages: [
+            { id: "m1", direction: "outbound", body: "Qual o endereço certinho?", dateAdded: ha75Min },
+            { id: "m2", direction: "inbound", body: "Rua das Flores 120, Limeira", dateAdded: ha30Min },
+          ],
+        };
+      }
+      return {
+        messages: [
+          { id: "m3", direction: "inbound", body: "Vocês atendem cupim de solo?", dateAdded: ha75Min },
+          { id: "m4", direction: "outbound", body: "Vou ver com o técnico e já te respondo", dateAdded: ha75Min },
+        ],
+      };
+    },
+  };
+
+  const res = await executarRodadaFollowup({
+    ghl: ghlMock,
+    repo: repoMock,
+    flags: {
+      followupAtivo: true,
+      followupMaxPorRodada: 5,
+      alertaDelayMinutos: 20,
+      alertaPromessaMinutos: 60,
+      alertaJanelaMaximaHoras: 48,
+    },
+    dryRun: false,
+    agora: new Date(agoraMs),
+    avaliarPendenciaFn: async ({ direcaoUltima }) =>
+      direcaoUltima === "inbound"
+        ? {
+            equipe_deve_responder: true,
+            tipo_alerta: "cliente_aguardando_retorno",
+            resumo_informal: "Passou o endereço certinho em Limeira e tá esperando confirmação.",
+          }
+        : {
+            equipe_deve_responder: true,
+            tipo_alerta: "promessa_equipe_pendente",
+            resumo_informal: "A equipe avisou que ia ver com o técnico sobre cupim de solo e ainda não voltou.",
+          },
+  });
+
+  assert.equal(res.slaAgendados, 2);
+  assert.equal(res.slaPromessasDetectadas, 1);
+  assert.equal(agendados.length, 2);
+  assert.equal(agendados[0].tipo, "promessa_equipe_pendente");
+  assert.equal(agendados[1].tipo, "cliente_aguardando_retorno");
+  assert.equal(ignorados.length, 0);
 });
