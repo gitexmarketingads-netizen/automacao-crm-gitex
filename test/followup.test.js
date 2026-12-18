@@ -13,8 +13,10 @@ import {
   ehPerguntaCliente,
   extrairBlocoUltimasMensagensCliente,
   processarAlertasEmergenciaisPendentes,
+  temTagChamarBia,
 } from "../lib/followup-motor.js";
 import {
+  avaliarTravasFollowup,
   formatarMensagemBia,
   sanitizarNomeParaSaudacao,
   stripEmojis,
@@ -231,4 +233,34 @@ test("Alerta emergencial: cancela silenciosamente se a oportunidade já foi marc
   assert.equal(res.enviados, 0);
   assert.equal(enviados.length, 0);
   assert.deepEqual(statusMarcados[0], { id: 10, status: "cancelado", motivo: "oportunidade_encerrada" });
+});
+
+test("Acionamento manual por tag 'chamar-bia' libera mesmo com sem-follow ou em revisaoHumana", () => {
+  assert.equal(temTagChamarBia(["chamar-bia"]), true);
+  assert.equal(temTagChamarBia(["Chamar-Bia", "sem-follow"]), true);
+  assert.equal(temTagChamarBia(["google"]), false);
+
+  const semForcar = avaliarTravasFollowup({
+    etapaAtual: "revisaoHumana",
+    ultimaDirecao: "outbound",
+    tags: ["sem-follow"],
+    forcarManual: false,
+  });
+  assert.equal(semForcar.liberado, false);
+
+  const forcado = avaliarTravasFollowup({
+    etapaAtual: "revisaoHumana",
+    ultimaDirecao: "outbound",
+    tags: ["chamar-bia", "sem-follow"],
+    forcarManual: true,
+  });
+  assert.equal(forcado.liberado, true);
+
+  const bloqueadoEquipe = avaliarTravasFollowup({
+    etapaAtual: "orcamentoEnviado",
+    ultimaDirecao: "outbound",
+    tags: ["chamar-bia", "equipe"],
+    forcarManual: true,
+  });
+  assert.equal(bloqueadoEquipe.liberado, false);
 });
