@@ -25,24 +25,26 @@ import {
   stripEmojis,
 } from "../lib/followup.js";
 
-test("Relógio útil: congela à noite, sábado após 12h e domingo inteiro", () => {
-  // Sexta 2026-12-18 17:00 até Segunda 2026-12-21 09:00
-  // Sexta: 17h-18h = 1h | Sábado: 08h-12h = 4h | Domingo: 0h | Segunda: 08h-09h = 1h => Total = 6h úteis
-  const inicio = montarTimestampBrasilia(2026, 12, 18, 17, 0);
-  const fim = montarTimestampBrasilia(2026, 12, 21, 9, 0);
+test("Relógio útil: respeita Seg–Sex 07:30–17:00 e congela à noite, sábado e domingo", () => {
+  // Sexta 2026-12-18 16:00 até Segunda 2026-12-21 08:30
+  // Sexta: 16:00-17:00 = 1h | Sábado: 0h | Domingo: 0h | Segunda: 07:30-08:30 = 1h => Total = 2h úteis
+  const inicio = montarTimestampBrasilia(2026, 12, 18, 16, 0);
+  const fim = montarTimestampBrasilia(2026, 12, 21, 8, 30);
   const horas = calcularHorasUteisEntre(inicio, fim);
-  assert.equal(horas, 6);
+  assert.equal(horas, 2);
 
-  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 19, 10, 0)), true); // Sáb 10h
-  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 19, 13, 0)), false); // Sáb 13h
-  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 20, 10, 0)), false); // Dom 10h
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 18, 7, 29)), false); // Sex 07:29
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 18, 7, 30)), true);  // Sex 07:30
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 18, 17, 0)), false); // Sex 17:00
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 19, 8, 0)), false);  // Sáb 08:00
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 20, 10, 0)), false); // Dom 10:00
 });
 
-test("Reagendamento: data em domingo (2026-12-20) avança para segunda 08:30 de Brasília", () => {
+test("Reagendamento: data em domingo (2026-12-20) avança para segunda 08:00 de Brasília", () => {
   const iso = ajustarDataParaJanelaComercial("2026-12-20", 9);
   assert.ok(iso);
-  // 2026-12-21 08:30 GMT-03:00 === 2026-12-21T11:30:00.000Z
-  assert.equal(iso, "2026-12-21T11:30:00.000Z");
+  // 2026-12-21 08:00 GMT-03:00 === 2026-12-21T11:00:00.000Z (inicio 07:30 + 30 min)
+  assert.equal(iso, "2026-12-21T11:00:00.000Z");
 
   // Dia útil (terça 2026-12-22) mantém 09:00 GMT-03:00 === 12:00:00.000Z
   const isoUtil = ajustarDataParaJanelaComercial("2026-12-22", 9);

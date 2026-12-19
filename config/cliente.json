@@ -67,8 +67,8 @@
     "assinatura": "*Bia - Atendimento:*",
     "timezone": "America/Sao_Paulo",
     "janelaComercial": {
-      "segundaASexta": { "inicio": "08:00", "fim": "18:00" },
-      "sabado": { "inicio": "08:00", "fim": "12:00" },
+      "segundaASexta": { "inicio": "07:30", "fim": "17:00" },
+      "sabado": null,
       "domingo": null
     },
     "alertaDelayMinutos": 20,
