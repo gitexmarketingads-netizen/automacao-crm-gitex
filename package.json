@@ -12,7 +12,8 @@
     "db:previews": "node --env-file=.env scripts/listar-previews.js",
     "test:previa": "node --env-file=.env scripts/testar-previa-real.js",
     "higiene:previa": "node --env-file=.env scripts/rodar-higiene.js",
-    "higiene:aplicar": "node --env-file=.env scripts/rodar-higiene.js --aplicar"
+    "higiene:aplicar": "node --env-file=.env scripts/rodar-higiene.js --aplicar",
+    "agenda:previa": "node --env-file=.env scripts/preview-agenda.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

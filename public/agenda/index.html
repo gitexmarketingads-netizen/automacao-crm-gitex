@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Agenda de Serviços — GITEX Limeira</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-subtle: #edf1f6;
+      --border: #dce3ec;
+      --border-strong: #c2cedd;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand: #0b4b88;
+      --brand-dark: #083868;
+      --brand-soft: #eef5fc;
+      --brand-red: #e31e24;
+      --brand-red-dark: #b91c1c;
+      --brand-red-soft: #fef2f2;
+      --brand-gold: #facc15;
+      --shadow-sm: 0 1px 2px rgba(11, 75, 136, 0.06);
+      --shadow-md: 0 4px 14px rgba(11, 75, 136, 0.1);
+      --shadow-lg: 0 20px 45px rgba(8, 56, 104, 0.22);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 18px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header institucional GITEX */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      color: #ffffff;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border-bottom: 3px solid var(--brand-red);
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28);
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topbar .btn {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .topbar .btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .topbar .btn-primary {
+      background: var(--brand-red);
+      border-color: var(--brand-red);
+      color: #ffffff;
+    }
+
+    .topbar .btn-primary:hover {
+      background: #c8191e;
+      border-color: #c8191e;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark);
+      border-color: var(--brand-dark);
+    }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+
+    .btn-whatsapp:hover {
+      background: #15803d;
+      border-color: #15803d;
+    }
+
+    .btn-icon {
+      padding: 8px 10px;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .kpi-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .kpi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Toolbar */
+    .toolbar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .period-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 210px;
+      text-transform: capitalize;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--surface-subtle);
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      margin-left: auto;
+      position: relative;
+      min-width: 230px;
+      flex: 0 1 280px;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 12.5px;
+      padding: 7px 12px 7px 32px;
+      border-radius: 999px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--brand);
+      background: var(--surface);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    select.filter-select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Legend */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 0 4px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+
+    /* Week View */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+
+    .day-column {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .day-column.is-today {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px rgba(11, 75, 136, 0.25), var(--shadow-sm);
+    }
+
+    .day-column.is-weekend {
+      background: #fcfdff;
+    }
+
+    .day-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+    }
+
+    .day-column.is-today .day-header {
+      background: var(--brand-soft);
+      border-bottom-color: #bfdbfe;
+    }
+
+    .day-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .day-column.is-today .day-name {
+      color: var(--brand);
+    }
+
+    .day-num {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .day-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+
+    .day-column.is-today .day-count {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .day-body {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .day-empty {
+      margin: auto;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 24px 8px;
+    }
+
+    /* Event Card */
+    .event-card {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      background: var(--card-bg, #ffffff);
+      border: 1px solid var(--card-border, var(--border));
+      border-left: 4px solid var(--card-accent, #0f766e);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .event-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .event-card:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .event-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .event-time {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--card-accent-dark, #0f172a);
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .type-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--card-badge-bg, #e2e8f0);
+      color: var(--card-badge-text, #334155);
+      white-space: nowrap;
+    }
+
+    .event-client {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .event-service-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pill-contract {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 3px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.08);
+    }
+
+    .event-price {
+      font-weight: 700;
+      color: #047857;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Day View */
+    .day-focus-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .timeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timeline-slot {
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--surface-subtle);
+    }
+
+    .timeline-slot:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .timeline-hour {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .side-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .side-summary h3 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--surface-subtle);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Month View */
+    .month-grid-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .month-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .month-weekdays div {
+      padding: 9px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .month-cells {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .month-cell {
+      min-height: 126px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--surface);
+    }
+
+    .month-cell:nth-child(7n) {
+      border-right: none;
+    }
+
+    .month-cell.other-month {
+      background: #f8fafc;
+      opacity: 0.55;
+    }
+
+    .month-cell.is-today {
+      background: var(--brand-soft);
+    }
+
+    .month-day-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .month-cell.is-today .month-day-num span:first-child {
+      background: var(--brand);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+
+    .month-pill {
+      border: none;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border-left: 3px solid var(--card-accent);
+      background: var(--card-bg);
+      color: var(--text);
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .month-pill:hover {
+      filter: brightness(0.96);
+    }
+
+    /* List View */
+    .list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .list-day-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .list-day-header {
+      padding: 10px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: capitalize;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .list-day-items {
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 10px;
+    }
+
+    /* Loading & Empty */
+    .state-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--border);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Native Modal Dialog (modern-web-guidance compliant) */
+    dialog#detailDialog {
+      border: none;
+      border-radius: var(--radius-lg);
+      padding: 0;
+      width: min(560px, calc(100vw - 28px));
+      max-height: calc(100dvh - 32px);
+      margin: auto;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-lg);
+      overflow: auto;
+    }
+
+    dialog#detailDialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog#detailDialog::backdrop {
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .modal-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 5px solid var(--modal-accent, #0f766e);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .modal-close {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .detail-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .detail-value {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Tela de Login GITEX */
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(227, 30, 36, 0.08), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(11, 75, 136, 0.12), transparent 48%),
+        var(--bg);
+    }
+
+    .auth-screen[hidden],
+    .app-shell[hidden] {
+      display: none !important;
+    }
+
+    .auth-card {
+      width: min(410px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      color: #ffffff;
+      padding: 22px 24px 18px;
+      border-bottom: 3px solid var(--brand-red);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .auth-header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-header p {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.82);
+      margin-top: 2px;
+    }
+
+    .auth-form {
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .auth-field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-field input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .auth-field input:focus {
+      border-color: var(--brand);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(11, 75, 136, 0.14);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .toggle-pass-btn:hover {
+      color: var(--brand);
+      background: var(--surface-subtle);
+    }
+
+    .auth-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 9px;
+    }
+
+    .auth-submit {
+      width: 100%;
+      justify-content: center;
+      min-height: 44px;
+      font-size: 14px;
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+      border-radius: 10px;
+      margin-top: 2px;
+    }
+
+    .auth-submit:hover {
+      background: var(--brand-dark);
+      border-color: var(--brand-dark);
+    }
+
+    .auth-submit:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .auth-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 1180px) {
+      .week-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .day-focus-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .month-dots {
+      display: none;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 2px;
+    }
+
+    .month-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: 10px 12px 24px;
+        gap: 12px;
+      }
+      .topbar {
+        gap: 10px;
+      }
+      .brand-badge {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+      .brand-title {
+        font-size: 15.5px;
+      }
+      .brand-sub {
+        font-size: 11.5px;
+      }
+      .topbar-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+      }
+      .topbar-actions .btn {
+        justify-content: center;
+        min-height: 40px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .kpi-card {
+        padding: 10px 12px;
+      }
+      .kpi-value {
+        font-size: 20px;
+      }
+      .kpi-hint {
+        font-size: 10.5px;
+      }
+      .kpi-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 15px;
+      }
+      .toolbar-card {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .nav-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .period-label {
+        min-width: 0;
+        font-size: 13.5px;
+        flex: 1;
+        text-align: center;
+      }
+      .segmented {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .segmented button {
+        padding: 7px 6px;
+        font-size: 12px;
+      }
+      .filters-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .filters-row::-webkit-scrollbar {
+        display: none;
+      }
+      .filters-row .chip,
+      .filters-row .filter-select {
+        flex-shrink: 0;
+      }
+      .search-box {
+        display: none;
+      }
+      .mobile-search-wrap {
+        display: block;
+      }
+      .legend-bar {
+        gap: 8px 12px;
+        font-size: 11px;
+      }
+      .week-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .day-column {
+        min-height: auto;
+      }
+      .day-column.is-empty-day .day-body {
+        padding: 6px 12px;
+      }
+      .day-column.is-empty-day .day-empty {
+        padding: 4px 0;
+        text-align: left;
+      }
+      .event-card {
+        padding: 11px 12px;
+      }
+      .month-cell {
+        min-height: 62px;
+        padding: 5px 4px;
+        cursor: pointer;
+      }
+      .month-pill {
+        display: none;
+      }
+      .month-dots {
+        display: flex;
+      }
+      .list-day-items {
+        grid-template-columns: 1fr;
+      }
+      .timeline-slot {
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 8px;
+      }
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+      dialog#detailDialog {
+        width: 100vw;
+        max-width: 100vw;
+        max-height: 88dvh;
+        margin: auto 0 0 0;
+        border-radius: 18px 18px 0 0;
+      }
+      .modal-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .modal-footer-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .modal-footer .btn {
+        justify-content: center;
+        min-height: 42px;
+      }
+    }
+
+    @media (min-width: 721px) {
+      .mobile-search-wrap {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Tela de Login -->
+  <section class="auth-screen" id="authScreen" hidden aria-label="Acesso restrito">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand-badge">GX</div>
+        <div>
+          <h1>Agenda GITEX Limeira</h1>
+          <p>Acesso restrito à equipe comercial e operacional</p>
+        </div>
+      </div>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <div class="auth-error" id="authError" hidden></div>
+
+        <div class="auth-field">
+          <label for="loginUser">Usuário</label>
+          <input
+            id="loginUser"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="Digite seu usuário"
+            required
+          />
+        </div>
+
+        <div class="auth-field">
+          <label for="loginPass">Senha</label>
+          <div class="auth-input-wrap">
+            <input
+              id="loginPass"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Digite sua senha"
+              style="padding-right: 68px;"
+              required
+            />
+            <button type="button" class="toggle-pass-btn" id="btnTogglePass">Mostrar</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn auth-submit" id="btnLoginSubmit">
+          Entrar na Agenda
+        </button>
+
+        <div class="auth-hint">
+          Sua sessão fica salva por 30 dias neste navegador para você não precisar digitar a senha toda vez.
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div class="app-shell" id="appShell" hidden>
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-badge">GX</div>
+        <div>
+          <div class="brand-title">
+            <span id="clientTitle">Agenda de Serviços — GITEX Limeira</span>
+            <span class="live-pill"><span class="live-dot"></span> Sincronizado GHL</span>
+          </div>
+          <div class="brand-sub" id="syncSubtitle">Carregando agendamentos em tempo real...</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="btnRefresh" title="Atualizar dados do GoHighLevel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Atualizar
+        </button>
+        <a class="btn btn-primary" id="btnOpenGhlCal" href="https://app.gohighlevel.com/v2/location/gjASKKdW7kl3gIfH0Na1/calendars/view" target="_blank" rel="noopener">
+          Abrir no GHL ↗
+        </a>
+        <button type="button" class="btn" id="btnLogout" title="Encerrar sessão neste navegador">
+          Sair
+        </button>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="kpi-grid" aria-label="Resumo do período">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Agendamentos no período</div>
+          <div class="kpi-value" id="kpiTotal">—</div>
+          <div class="kpi-hint" id="kpiTotalHint">Carregando...</div>
+        </div>
+        <div class="kpi-icon" style="background:#eef5fc;color:#0b4b88;">📅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Serviços (Execução)</div>
+          <div class="kpi-value" id="kpiServicos">—</div>
+          <div class="kpi-hint" id="kpiServicosHint">Ordens confirmadas</div>
+        </div>
+        <div class="kpi-icon" style="background:#ecfdf5;color:#059669;">🛠️</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Visitas Técnicas</div>
+          <div class="kpi-value" id="kpiVisitas">—</div>
+          <div class="kpi-hint" id="kpiVisitasHint">Orçamentos / inspeções</div>
+        </div>
+        <div class="kpi-icon" style="background:#f5f3ff;color:#7c3aed;">📋</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Valor Previsto</div>
+          <div class="kpi-value" id="kpiValor">—</div>
+          <div class="kpi-hint" id="kpiValorHint">Soma das oportunidades</div>
+        </div>
+        <div class="kpi-icon" style="background:#fefce8;color:#b45309;">💰</div>
+      </div>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="toolbar-card" aria-label="Controles e filtros da agenda">
+      <div class="toolbar-row">
+        <div class="nav-group">
+          <button type="button" class="btn btn-icon" id="btnPrev" aria-label="Período anterior">◀</button>
+          <button type="button" class="btn" id="btnToday">Hoje</button>
+          <button type="button" class="btn btn-icon" id="btnNext" aria-label="Próximo período">▶</button>
+          <span class="period-label" id="periodLabel">—</span>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Modo de visualização">
+          <button type="button" role="tab" data-view="week" class="active">Semana</button>
+          <button type="button" role="tab" data-view="day">Dia</button>
+          <button type="button" role="tab" data-view="month">Mês</button>
+          <button type="button" role="tab" data-view="list">Lista</button>
+        </div>
+      </div>
+
+      <div class="filters-row">
+        <button type="button" class="chip active" data-cat="todos">Todos</button>
+        <button type="button" class="chip" data-cat="servico">
+          <span class="chip-dot" style="background:#059669;"></span> Serviços
+        </button>
+        <button type="button" class="chip" data-cat="visita">
+          <span class="chip-dot" style="background:#7c3aed;"></span> Visitas Técnicas
+        </button>
+        <button type="button" class="chip" data-cat="outro">
+          <span class="chip-dot" style="background:#475569;"></span> Manuais / Outros
+        </button>
+
+        <select class="filter-select" id="serviceFilter" aria-label="Filtrar por tipo de serviço">
+          <option value="todos">Todos os serviços</option>
+        </select>
+
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="searchInput" placeholder="Buscar cliente, praga, cidade..." />
+        </div>
+      </div>
+
+      <div class="mobile-search-wrap">
+        <div class="search-box" style="display:block;margin-left:0;width:100%;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="searchInputMobile" placeholder="Buscar cliente, praga, cidade..." />
+        </div>
+      </div>
+    </section>
+
+    <!-- Legenda rápida -->
+    <div class="legend-bar" aria-label="Legenda de cores">
+      <span class="legend-item"><span class="legend-swatch" style="background:#059669;"></span> Dedetização</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#d97706;"></span> Descupinização</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#2563eb;"></span> Limpa Fossa / Desentup.</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#0891b2;"></span> Caixa d'Água / Vazam.</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#7c3aed;"></span> Visita Técnica</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#475569;"></span> Manual / Outro</span>
+    </div>
+
+    <!-- Main Calendar Container -->
+    <main id="calendarContainer">
+      <div class="state-box">
+        <div class="spinner"></div>
+        <div>Buscando agendamentos no GoHighLevel...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Native Modal Dialog -->
+  <dialog id="detailDialog" closedby="any" aria-labelledby="modalTitle">
+    <div class="modal-header" id="modalHeader">
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;" id="modalBadges"></div>
+        <h1 class="modal-title" id="modalTitle">Detalhes do Agendamento</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="modal-close" aria-label="Fechar detalhes">✕</button>
+      </form>
+    </div>
+
+    <div class="modal-body">
+      <div class="detail-grid" id="modalDetails"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn" id="btnCopySummary">📋 Copiar resumo</button>
+      <div class="modal-footer-actions">
+        <a class="btn btn-whatsapp" id="btnModalWhats" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-primary" id="btnModalGhl" href="#" target="_blank" rel="noopener">Abrir no GHL ↗</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const TZ = "America/Sao_Paulo";
+
+    const state = {
+      view: "week",
+      anchorDate: new Date(),
+      categoria: "todos",
+      servico: "todos",
+      busca: "",
+      dados: null,
+      loading: false,
+      selectedEvent: null,
+    };
+
+    // Paleta semântica nos cards (cores leves e claras) mantendo o header/UI na identidade GITEX
+    function getVisualTheme(ev) {
+      if (ev.categoria === "visita") {
+        return {
+          accent: "#7c3aed",
+          accentDark: "#5b21b6",
+          bg: "#faf5ff",
+          border: "#e9d5ff",
+          badgeBg: "#ede9fe",
+          badgeText: "#6d28d9",
+          badgeLabel: "VISITA",
+        };
+      }
+
+      const srv = (ev.servico || "").toLowerCase();
+      if (srv.includes("descupin")) {
+        return {
+          accent: "#d97706",
+          accentDark: "#92400e",
+          bg: "#fffbeb",
+          border: "#fde68a",
+          badgeBg: "#fef3c7",
+          badgeText: "#b45309",
+          badgeLabel: "SERVIÇO",
+        };
+      }
+      if (srv.includes("fossa") || srv.includes("desentup") || srv.includes("hidroj")) {
+        return {
+          accent: "#2563eb",
+          accentDark: "#1e40af",
+          bg: "#eff6ff",
+          border: "#bfdbfe",
+          badgeBg: "#dbeafe",
+          badgeText: "#1d4ed8",
+          badgeLabel: "SERVIÇO",
+        };
+      }
+      if (srv.includes("caixa") || srv.includes("vazamento")) {
+        return {
+          accent: "#0891b2",
+          accentDark: "#155e75",
+          bg: "#ecfeff",
+          border: "#a5f3fc",
+          badgeBg: "#cffafe",
+          badgeText: "#0e7490",
+          badgeLabel: "SERVIÇO",
+        };
+      }
+      if (ev.categoria === "outro") {
+        return {
+          accent: "#475569",
+          accentDark: "#334155",
+          bg: "#f8fafc",
+          border: "#cbd5e1",
+          badgeBg: "#e2e8f0",
+          badgeText: "#334155",
+          badgeLabel: "MANUAL",
+        };
+      }
+      // Padrão: Dedetização / Serviço geral
+      return {
+        accent: "#059669",
+        accentDark: "#065f46",
+        bg: "#ecfdf5",
+        border: "#a7f3d0",
+        badgeBg: "#d1fae5",
+        badgeText: "#047857",
+        badgeLabel: "SERVIÇO",
+      };
+    }
+
+    function getStatusInfo(status) {
+      const s = String(status || "").toLowerCase();
+      if (s === "confirmed") return { label: "Confirmado", color: "#10b981" };
+      if (s === "showed") return { label: "Realizado", color: "#0284c7" };
+      if (s === "new" || s === "unconfirmed") return { label: "Pendente", color: "#f59e0b" };
+      if (s === "cancelled" || s === "canceled") return { label: "Cancelado", color: "#ef4444" };
+      if (s === "noshow" || s === "no_show") return { label: "Não compareceu", color: "#64748b" };
+      return { label: status || "Confirmado", color: "#10b981" };
+    }
+
+    function toDateKey(dateLike) {
+      const d = dateLike instanceof Date ? dateLike : new Date(dateLike);
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).formatToParts(d);
+      const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+      return `${map.year}-${map.month}-${map.day}`;
+    }
+
+    function formatTime(iso) {
+      return new Intl.DateTimeFormat("pt-BR", {
+        timeZone: TZ,
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(iso));
+    }
+
+    function formatCurrency(val) {
+      if (!val) return null;
+      return new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        maximumFractionDigits: 0,
+      }).format(val);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function startOfWeek(date) {
+      const d = new Date(date);
+      d.setHours(12, 0, 0, 0);
+      const day = d.getDay(); // 0=Dom, 1=Seg
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function getVisibleRange() {
+      const a = new Date(state.anchorDate);
+      a.setHours(12, 0, 0, 0);
+
+      if (state.view === "day") {
+        const start = new Date(a);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(a);
+        end.setHours(23, 59, 59, 999);
+        return { start, end, days: [a] };
+      }
+
+      if (state.view === "month") {
+        const first = new Date(a.getFullYear(), a.getMonth(), 1, 12, 0, 0);
+        const last = new Date(a.getFullYear(), a.getMonth() + 1, 0, 12, 0, 0);
+        const gridStart = startOfWeek(first);
+        const days = [];
+        for (let i = 0; i < 42; i++) {
+          days.push(addDays(gridStart, i));
+        }
+        const start = new Date(gridStart);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(days[days.length - 1]);
+        end.setHours(23, 59, 59, 999);
+        return { start, end, days, monthIndex: a.getMonth(), first, last };
+      }
+
+      // week ou list (mostra a semana inteira Seg -> Dom; list mostra 14 dias a partir da segunda)
+      const monday = startOfWeek(a);
+      const count = state.view === "list" ? 14 : 7;
+      const days = Array.from({ length: count }, (_, i) => addDays(monday, i));
+      const start = new Date(days[0]);
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(days[days.length - 1]);
+      end.setHours(23, 59, 59, 999);
+      return { start, end, days };
+    }
+
+    function showAuthScreen(errorMsg = "") {
+      document.getElementById("appShell").hidden = true;
+      document.getElementById("authScreen").hidden = false;
+      const errEl = document.getElementById("authError");
+      if (errorMsg) {
+        errEl.textContent = errorMsg;
+        errEl.hidden = false;
+      } else {
+        errEl.hidden = true;
+      }
+      setTimeout(() => document.getElementById("loginUser")?.focus(), 40);
+    }
+
+    function showAppShell() {
+      document.getElementById("authScreen").hidden = true;
+      document.getElementById("appShell").hidden = false;
+    }
+
+    async function fetchAgenda(forceRefresh = false) {
+      state.loading = true;
+      const range = getVisibleRange();
+      // Pede uma folga de +-7 dias para navegação fluida
+      const startMs = range.start.getTime() - 7 * 86_400_000;
+      const endMs = range.end.getTime() + 14 * 86_400_000;
+
+      try {
+        const qs = new URLSearchParams({
+          startTime: String(startMs),
+          endTime: String(endMs),
+          ...(forceRefresh ? { refresh: "1" } : {}),
+        });
+        const res = await fetch(`/api/agenda?${qs.toString()}`, {
+          credentials: "same-origin",
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          showAuthScreen();
+          return;
+        }
+        if (!res.ok) throw new Error(json?.detail || json?.error || "Erro ao carregar agenda");
+
+        showAppShell();
+        state.dados = json;
+        populateServiceFilter(json);
+        updateHeaderMeta(json);
+        render();
+      } catch (err) {
+        showAppShell();
+        document.getElementById("calendarContainer").innerHTML = `
+          <div class="state-box">
+            <div style="font-size:28px;margin-bottom:8px;">⚠️</div>
+            <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">Não foi possível carregar a agenda</div>
+            <div style="font-size:13px;">${escapeHtml(err.message)}</div>
+          </div>
+        `;
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    function populateServiceFilter(json) {
+      const sel = document.getElementById("serviceFilter");
+      const current = sel.value;
+      const set = new Set(json.servicosCatalogo || []);
+      for (const ev of json.eventos || []) {
+        if (ev.servico) set.add(ev.servico);
+      }
+      const options = [...set].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      sel.innerHTML = `<option value="todos">Todos os serviços</option>` +
+        options.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      if (options.includes(current)) sel.value = current;
+    }
+
+    function updateHeaderMeta(json) {
+      const clientName = json.cliente || "GITEX Limeira";
+      document.getElementById("clientTitle").textContent = `Agenda de Serviços — ${clientName}`;
+      const hora = new Intl.DateTimeFormat("pt-BR", {
+        timeZone: TZ,
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(json.geradoEm));
+      document.getElementById("syncSubtitle").textContent =
+        `Atualizado às ${hora} · ${json.calendarios?.map((c) => c.name).join(", ") || "Calendário GHL"}`;
+      if (json.locationId) {
+        document.getElementById("btnOpenGhlCal").href =
+          `https://app.gohighlevel.com/v2/location/${json.locationId}/calendars/view`;
+      }
+    }
+
+    function getFilteredEvents(range) {
+      const all = state.dados?.eventos || [];
+      const startKey = toDateKey(range.start);
+      const endKey = toDateKey(range.end);
+      const q = state.busca.trim().toLowerCase();
+
+      return all.filter((ev) => {
+        const dayKey = toDateKey(ev.startTime);
+        if (dayKey < startKey || dayKey > endKey) return false;
+        if (state.categoria !== "todos" && ev.categoria !== state.categoria) return false;
+        if (state.servico !== "todos" && ev.servico !== state.servico) return false;
+        if (q) {
+          const hay = [
+            ev.cliente,
+            ev.servico,
+            ev.praga,
+            ev.cidade,
+            ev.tipoImovel,
+            ev.telefone,
+            ev.responsavel,
+            ev.tituloOriginal,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updatePeriodLabel(range) {
+      const labelEl = document.getElementById("periodLabel");
+      if (state.view === "day") {
+        labelEl.textContent = new Intl.DateTimeFormat("pt-BR", {
+          timeZone: TZ,
+          weekday: "long",
+          day: "2-digit",
+          month: "long",
+        }).format(range.days[0]);
+        return;
+      }
+      if (state.view === "month") {
+        labelEl.textContent = new Intl.DateTimeFormat("pt-BR", {
+          timeZone: TZ,
+          month: "long",
+          year: "numeric",
+        }).format(state.anchorDate);
+        return;
+      }
+      const d1 = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit", month: "short" }).format(range.days[0]);
+      const d2 = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit", month: "short", year: "numeric" }).format(range.days[range.days.length - 1]);
+      labelEl.textContent = `${d1} – ${d2}`;
+    }
+
+    function updateKpis(events) {
+      const total = events.length;
+      const servicos = events.filter((e) => e.categoria === "servico").length;
+      const visitas = events.filter((e) => e.categoria === "visita").length;
+      const contratos = events.filter((e) => e.isContrato).length;
+      const valorTotal = events.reduce((acc, e) => acc + (Number(e.valor) || 0), 0);
+
+      document.getElementById("kpiTotal").textContent = String(total);
+      document.getElementById("kpiTotalHint").textContent =
+        contratos > 0 ? `${contratos} de contrato` : "No período selecionado";
+      document.getElementById("kpiServicos").textContent = String(servicos);
+      document.getElementById("kpiVisitas").textContent = String(visitas);
+      document.getElementById("kpiValor").textContent = valorTotal > 0 ? formatCurrency(valorTotal) : "—";
+      document.getElementById("kpiValorHint").textContent =
+        valorTotal > 0 ? "Em oportunidades vinculadas" : "Sem valores cadastrados";
+    }
+
+    function renderEventCard(ev) {
+      const t = getVisualTheme(ev);
+      const st = getStatusInfo(ev.status);
+      const horario = `${formatTime(ev.startTime)}–${formatTime(ev.endTime)}`;
+      const preco = formatCurrency(ev.valor);
+
+      const metaParts = [];
+      if (ev.cidade) metaParts.push(`📍 ${ev.cidade}`);
+      else if (ev.tipoImovel) metaParts.push(`🏠 ${ev.tipoImovel}`);
+      if (ev.responsavel) metaParts.push(`👤 ${ev.responsavel.split(" ")[0]}`);
+
+      return `
+        <button
+          type="button"
+          class="event-card"
+          data-event-id="${escapeHtml(ev.id)}"
+          style="--card-accent:${t.accent};--card-accent-dark:${t.accentDark};--card-bg:${t.bg};--card-border:${t.border};--card-badge-bg:${t.badgeBg};--card-badge-text:${t.badgeText};"
+        >
+          <div class="event-top">
+            <span class="event-time">
+              <span class="status-dot" style="background:${st.color};" title="${escapeHtml(st.label)}"></span>
+              ${horario}
+            </span>
+            <span class="type-badge">${t.badgeLabel}</span>
+          </div>
+          <div class="event-client">${escapeHtml(ev.cliente)}</div>
+          <div class="event-service-row">
+            <span class="pill">${escapeHtml(ev.servico)}</span>
+            ${ev.praga ? `<span class="pill">${escapeHtml(ev.praga)}</span>` : ""}
+            ${ev.isContrato ? `<span class="pill pill-contract">CONTRATO</span>` : ""}
+          </div>
+          ${(metaParts.length > 0 || preco) ? `
+            <div class="event-meta">
+              <span>${escapeHtml(metaParts.join(" · "))}</span>
+              ${preco ? `<span class="event-price">${preco}</span>` : ""}
+            </div>
+          ` : ""}
+        </button>
+      `;
+    }
+
+    function renderWeekView(range, events) {
+      const todayKey = toDateKey(new Date());
+      const byDay = new Map();
+      for (const ev of events) {
+        const k = toDateKey(ev.startTime);
+        if (!byDay.has(k)) byDay.set(k, []);
+        byDay.get(k).push(ev);
+      }
+
+      return `
+        <div class="week-grid">
+          ${range.days.map((d) => {
+            const key = toDateKey(d);
+            const list = byDay.get(key) || [];
+            const isToday = key === todayKey;
+            const dow = d.getDay();
+            const isWeekend = dow === 0 || dow === 6;
+            const weekday = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "short" })
+              .format(d)
+              .replace(".", "");
+            const dayNum = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit" }).format(d);
+
+            return `
+              <section class="day-column ${isToday ? "is-today" : ""} ${isWeekend ? "is-weekend" : ""} ${list.length === 0 ? "is-empty-day" : ""}">
+                <header class="day-header">
+                  <div>
+                    <div class="day-name">${weekday}</div>
+                    <div class="day-num">${dayNum}</div>
+                  </div>
+                  <span class="day-count">${list.length}</span>
+                </header>
+                <div class="day-body">
+                  ${list.length > 0
+                    ? list.map(renderEventCard).join("")
+                    : `<div class="day-empty">Livre</div>`}
+                </div>
+              </section>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderDayView(range, events) {
+      if (events.length === 0) {
+        return `
+          <div class="state-box">
+            <div style="font-size:28px;margin-bottom:8px;">✨</div>
+            <div style="font-weight:700;color:#0f172a;">Nenhum agendamento neste dia</div>
+            <div style="font-size:13px;margin-top:4px;">Use as setas acima para navegar para outros dias ou altere os filtros.</div>
+          </div>
+        `;
+      }
+
+      const byHour = new Map();
+      for (const ev of events) {
+        const h = formatTime(ev.startTime);
+        if (!byHour.has(h)) byHour.set(h, []);
+        byHour.get(h).push(ev);
+      }
+
+      const byService = new Map();
+      for (const ev of events) {
+        byService.set(ev.servico, (byService.get(ev.servico) || 0) + 1);
+      }
+
+      return `
+        <div class="day-focus-layout">
+          <div class="timeline-card">
+            ${[...byHour.entries()].map(([hour, list]) => `
+              <div class="timeline-slot">
+                <div class="timeline-hour">${hour}</div>
+                <div class="timeline-cards">
+                  ${list.map(renderEventCard).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <aside class="side-summary">
+            <h3>Resumo do dia</h3>
+            <div class="summary-list">
+              ${[...byService.entries()].map(([srv, qtd]) => `
+                <div class="summary-row">
+                  <span>${escapeHtml(srv)}</span>
+                  <strong>${qtd}</strong>
+                </div>
+              `).join("")}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderMonthView(range, events) {
+      const todayKey = toDateKey(new Date());
+      const byDay = new Map();
+      for (const ev of events) {
+        const k = toDateKey(ev.startTime);
+        if (!byDay.has(k)) byDay.set(k, []);
+        byDay.get(k).push(ev);
+      }
+
+      const weekdays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+      return `
+        <div class="month-grid-wrap">
+          <div class="month-weekdays">
+            ${weekdays.map((w) => `<div>${w}</div>`).join("")}
+          </div>
+          <div class="month-cells">
+            ${range.days.map((d) => {
+              const key = toDateKey(d);
+              const list = byDay.get(key) || [];
+              const isToday = key === todayKey;
+              const isOther = d.getMonth() !== range.monthIndex;
+              const dayNum = d.getDate();
+
+              return `
+                <div class="month-cell ${isOther ? "other-month" : ""} ${isToday ? "is-today" : ""}" data-open-day="${key}">
+                  <div class="month-day-num">
+                    <span>${dayNum}</span>
+                    ${list.length > 0 ? `<span style="font-size:10px;color:#64748b;">${list.length}</span>` : ""}
+                  </div>
+                  <div class="month-dots">
+                    ${list.map((ev) => {
+                      const t = getVisualTheme(ev);
+                      return `<span class="month-dot" style="background:${t.accent};" title="${escapeHtml(ev.cliente)}"></span>`;
+                    }).join("")}
+                  </div>
+                  ${list.map((ev) => {
+                    const t = getVisualTheme(ev);
+                    return `
+                      <button
+                        type="button"
+                        class="month-pill"
+                        data-event-id="${escapeHtml(ev.id)}"
+                        style="--card-accent:${t.accent};--card-bg:${t.bg};"
+                        title="${escapeHtml(formatTime(ev.startTime) + ' · ' + ev.cliente + ' — ' + ev.servico)}"
+                      >
+                        <strong>${formatTime(ev.startTime)}</strong> ${escapeHtml(ev.cliente)}
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderListView(range, events) {
+      if (events.length === 0) {
+        return `
+          <div class="state-box">
+            <div style="font-size:28px;margin-bottom:8px;">🔎</div>
+            <div style="font-weight:700;color:#0f172a;">Nenhum agendamento encontrado</div>
+            <div style="font-size:13px;margin-top:4px;">Tente limpar a busca ou avançar o período.</div>
+          </div>
+        `;
+      }
+
+      const byDay = new Map();
+      for (const ev of events) {
+        const k = toDateKey(ev.startTime);
+        if (!byDay.has(k)) byDay.set(k, []);
+        byDay.get(k).push(ev);
+      }
+
+      return `
+        <div class="list-wrap">
+          ${[...byDay.entries()].map(([dayKey, list]) => {
+            const label = new Intl.DateTimeFormat("pt-BR", {
+              timeZone: TZ,
+              weekday: "long",
+              day: "2-digit",
+              month: "long",
+            }).format(new Date(`${dayKey}T12:00:00-03:00`));
+            return `
+              <section class="list-day-group">
+                <header class="list-day-header">
+                  <span>${label}</span>
+                  <span class="day-count">${list.length} ${list.length === 1 ? "item" : "itens"}</span>
+                </header>
+                <div class="list-day-items">
+                  ${list.map(renderEventCard).join("")}
+                </div>
+              </section>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function render() {
+      const range = getVisibleRange();
+      updatePeriodLabel(range);
+      const events = getFilteredEvents(range);
+      updateKpis(events);
+
+      const container = document.getElementById("calendarContainer");
+      if (state.view === "week") container.innerHTML = renderWeekView(range, events);
+      else if (state.view === "day") container.innerHTML = renderDayView(range, events);
+      else if (state.view === "month") container.innerHTML = renderMonthView(range, events);
+      else container.innerHTML = renderListView(range, events);
+    }
+
+    // Modal de detalhes
+    const dialog = document.getElementById("detailDialog");
+
+    function openDetailModal(eventId) {
+      const ev = (state.dados?.eventos || []).find((e) => e.id === eventId);
+      if (!ev) return;
+      state.selectedEvent = ev;
+
+      const t = getVisualTheme(ev);
+      const st = getStatusInfo(ev.status);
+
+      document.getElementById("modalHeader").style.setProperty("--modal-accent", t.accent);
+      document.getElementById("modalTitle").textContent = ev.cliente;
+
+      document.getElementById("modalBadges").innerHTML = `
+        <span class="type-badge" style="background:${t.badgeBg};color:${t.badgeText};">${t.badgeLabel}</span>
+        <span class="type-badge" style="background:#f1f5f9;color:#334155;">
+          <span class="status-dot" style="background:${st.color};margin-right:4px;"></span>${escapeHtml(st.label)}
+        </span>
+        ${ev.isContrato ? `<span class="type-badge" style="background:#fef3c7;color:#92400e;">CLIENTE DE CONTRATO</span>` : ""}
+      `;
+
+      const dataFmt = new Intl.DateTimeFormat("pt-BR", {
+        timeZone: TZ,
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      }).format(new Date(ev.startTime));
+
+      const details = [
+        { label: "Data e Horário", value: `${dataFmt} · ${formatTime(ev.startTime)} às ${formatTime(ev.endTime)}`, full: true },
+        { label: "Serviço", value: ev.servico || "—" },
+        { label: "Praga / Detalhe", value: ev.praga || "Não informado" },
+        { label: "Telefone / WhatsApp", value: ev.telefone || "Não informado" },
+        { label: "Cidade", value: ev.cidade || "Não informada" },
+        { label: "Tipo de Imóvel", value: ev.tipoImovel || "Não informado" },
+        { label: "Valor da Oportunidade", value: formatCurrency(ev.valor) || "Não informado" },
+        { label: "Responsável Comercial", value: ev.responsavel || "Não atribuído" },
+        { label: "Calendário GHL", value: ev.calendarName || "Serviço Agendado" },
+      ];
+
+      if (ev.endereco) details.push({ label: "Endereço", value: ev.endereco, full: true });
+      if (ev.notas) details.push({ label: "Observações", value: ev.notas, full: true });
+      details.push({ label: "Título original no GHL", value: ev.tituloOriginal || "—", full: true });
+
+      document.getElementById("modalDetails").innerHTML = details
+        .map(
+          (d) => `
+          <div class="detail-item ${d.full ? "full" : ""}">
+            <div class="detail-label">${escapeHtml(d.label)}</div>
+            <div class="detail-value">${escapeHtml(d.value)}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      const btnWhats = document.getElementById("btnModalWhats");
+      if (ev.whatsappUrl) {
+        btnWhats.href = ev.whatsappUrl;
+        btnWhats.style.display = "inline-flex";
+      } else {
+        btnWhats.style.display = "none";
+      }
+
+      const btnGhl = document.getElementById("btnModalGhl");
+      if (ev.ghlContactUrl) {
+        btnGhl.href = ev.ghlContactUrl;
+        btnGhl.style.display = "inline-flex";
+      } else {
+        btnGhl.style.display = "none";
+      }
+
+      dialog.showModal();
+    }
+
+    // Fallback para light-dismiss em navegadores sem closedBy (ex: Safari)
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e, dlg) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener("pointerdown", (e) => {
+        pressedOutside = outside(e, dialog);
+      });
+      dialog.addEventListener("pointerup", (e) => {
+        if (pressedOutside && outside(e, dialog)) dialog.close();
+      });
+    }
+
+    dialog.addEventListener("close", () => {
+      dialog.returnValue = "";
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    // Listeners
+    document.getElementById("calendarContainer").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-event-id]");
+      if (card) {
+        openDetailModal(card.dataset.eventId);
+        return;
+      }
+      const monthCell = e.target.closest("[data-open-day]");
+      if (monthCell && window.innerWidth <= 720) {
+        state.anchorDate = new Date(`${monthCell.dataset.openDay}T12:00:00-03:00`);
+        state.view = "day";
+        document.querySelectorAll("[data-view]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.view === "day");
+        });
+        render();
+      }
+    });
+
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.view = btn.dataset.view;
+        fetchAgenda(false);
+      });
+    });
+
+    document.querySelectorAll("[data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-cat]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.categoria = btn.dataset.cat;
+        render();
+      });
+    });
+
+    document.getElementById("serviceFilter").addEventListener("change", (e) => {
+      state.servico = e.target.value;
+      render();
+    });
+
+    function handleSearchInput(val) {
+      state.busca = val;
+      document.getElementById("searchInput").value = val;
+      document.getElementById("searchInputMobile").value = val;
+      render();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      handleSearchInput(e.target.value);
+    });
+
+    document.getElementById("searchInputMobile").addEventListener("input", (e) => {
+      handleSearchInput(e.target.value);
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      if (state.view === "day") state.anchorDate = addDays(state.anchorDate, -1);
+      else if (state.view === "month") state.anchorDate = new Date(state.anchorDate.getFullYear(), state.anchorDate.getMonth() - 1, 15);
+      else state.anchorDate = addDays(state.anchorDate, -7);
+      fetchAgenda(false);
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (state.view === "day") state.anchorDate = addDays(state.anchorDate, 1);
+      else if (state.view === "month") state.anchorDate = new Date(state.anchorDate.getFullYear(), state.anchorDate.getMonth() + 1, 15);
+      else state.anchorDate = addDays(state.anchorDate, 7);
+      fetchAgenda(false);
+    });
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+      state.anchorDate = new Date();
+      fetchAgenda(false);
+    });
+
+    document.getElementById("btnRefresh").addEventListener("click", () => {
+      fetchAgenda(true);
+      showToast("Agenda atualizada com o GoHighLevel");
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      try {
+        await fetch("/api/agenda", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "logout" }),
+        });
+      } catch {}
+      state.dados = null;
+      document.getElementById("loginPass").value = "";
+      showAuthScreen();
+    });
+
+    document.getElementById("btnTogglePass").addEventListener("click", () => {
+      const input = document.getElementById("loginPass");
+      const btn = document.getElementById("btnTogglePass");
+      const showing = input.type === "text";
+      input.type = showing ? "password" : "text";
+      btn.textContent = showing ? "Mostrar" : "Ocultar";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const errEl = document.getElementById("authError");
+      const submitBtn = document.getElementById("btnLoginSubmit");
+
+      if (!username || !password) {
+        errEl.textContent = "Informe usuário e senha.";
+        errEl.hidden = false;
+        return;
+      }
+
+      errEl.hidden = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Entrando...";
+
+      try {
+        const res = await fetch("/api/agenda", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "login", username, password }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json?.authenticated) {
+          errEl.textContent = json?.error || "Usuário ou senha inválidos.";
+          errEl.hidden = false;
+          return;
+        }
+        showAppShell();
+        await fetchAgenda(false);
+      } catch {
+        errEl.textContent = "Erro de conexão ao autenticar. Tente novamente.";
+        errEl.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Entrar na Agenda";
+      }
+    });
+
+    document.getElementById("btnCopySummary").addEventListener("click", async () => {
+      const ev = state.selectedEvent;
+      if (!ev) return;
+      const dataFmt = new Intl.DateTimeFormat("pt-BR", {
+        timeZone: TZ,
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }).format(new Date(ev.startTime));
+      const linhas = [
+        `*${ev.categoria === "visita" ? "VISITA TÉCNICA" : "SERVIÇO AGENDADO"}*`,
+        `📅 ${dataFmt} às ${formatTime(ev.startTime)}`,
+        `👤 Cliente: ${ev.cliente}`,
+        ev.telefone ? `📱 Tel: ${ev.telefone}` : null,
+        `🛠️ Serviço: ${ev.servico}${ev.praga ? ` — ${ev.praga}` : ""}`,
+        ev.cidade ? `📍 Cidade: ${ev.cidade}` : null,
+        ev.tipoImovel ? `🏠 Imóvel: ${ev.tipoImovel}` : null,
+        ev.valor ? `💰 Valor: ${formatCurrency(ev.valor)}` : null,
+      ].filter(Boolean);
+      try {
+        await navigator.clipboard.writeText(linhas.join("\n"));
+        showToast("Resumo copiado para a área de transferência!");
+      } catch {
+        showToast("Não foi possível copiar automaticamente.");
+      }
+    });
+
+    // Inicialização: se hoje for domingo, já começa na semana que vem? Não, mostra semana atual onde há eventos (inclusive amanhã/esta semana)
+    fetchAgenda(false);
+  </script>
+</body>
+</html>
