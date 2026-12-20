@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
+  <link rel="icon" type="image/png" href="/logo-gitex.png" />
+  <link rel="apple-touch-icon" href="/logo-gitex.png" />
   <title>Agenda de Serviços — GITEX Limeira</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,19 +80,33 @@
       gap: 12px;
     }
 
-    .brand-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.02em;
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
       flex-shrink: 0;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.22));
+    }
+
+    .btn-today-away {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .btn-today-away:hover {
+      background: #dbeafe;
+      border-color: var(--brand-dark);
+    }
+
+    @keyframes todayPulse {
+      0% { box-shadow: 0 0 0 0 rgba(11, 75, 136, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(11, 75, 136, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(11, 75, 136, 0); }
+    }
+
+    .today-pulse {
+      animation: todayPulse 0.8s ease-out;
     }
 
     .brand-title {
@@ -1214,11 +1230,9 @@
       .topbar {
         gap: 10px;
       }
-      .brand-badge {
-        width: 34px;
-        height: 34px;
-        font-size: 14px;
-        border-radius: 10px;
+      .brand-logo {
+        width: 36px;
+        height: 36px;
       }
       .brand-title {
         font-size: 15.5px;
@@ -1371,7 +1385,7 @@
   <section class="auth-screen" id="authScreen" hidden aria-label="Acesso restrito">
     <div class="auth-card">
       <div class="auth-header">
-        <div class="brand-badge">GX</div>
+        <img src="/logo-gitex.png" alt="Logo GITEX" class="brand-logo" width="44" height="44" />
         <div>
           <h1>Agenda GITEX Limeira</h1>
           <p>Acesso restrito à equipe comercial e operacional</p>
@@ -1424,7 +1438,7 @@
     <!-- Topbar -->
     <header class="topbar">
       <div class="brand-group">
-        <div class="brand-badge">GX</div>
+        <img src="/logo-gitex.png" alt="Logo GITEX" class="brand-logo" width="44" height="44" />
         <div>
           <div class="brand-title">
             <span id="clientTitle">Agenda de Serviços — GITEX Limeira</span>
@@ -2160,9 +2174,32 @@
       `;
     }
 
+    function updateTodayButtonState(range) {
+      const btnToday = document.getElementById("btnToday");
+      if (!btnToday) return;
+      const todayKey = toDateKey(new Date());
+      const startKey = toDateKey(range.start);
+      const endKey = toDateKey(range.end);
+      const containsToday = todayKey >= startKey && todayKey <= endKey;
+      btnToday.classList.toggle("btn-today-away", !containsToday);
+      btnToday.title = containsToday
+        ? "Você já está no período atual (clique para destacar hoje)"
+        : "Voltar para a data de hoje";
+    }
+
+    function highlightTodayElement() {
+      const el = document.querySelector(".is-today");
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      el.classList.remove("today-pulse");
+      void el.offsetWidth;
+      el.classList.add("today-pulse");
+    }
+
     function render() {
       const range = getVisibleRange();
       updatePeriodLabel(range);
+      updateTodayButtonState(range);
       const events = getFilteredEvents(range);
       updateKpis(events);
 
@@ -2346,9 +2383,29 @@
       fetchAgenda(false);
     });
 
-    document.getElementById("btnToday").addEventListener("click", () => {
+    document.getElementById("btnToday").addEventListener("click", async () => {
+      const rangeBefore = getVisibleRange();
+      const todayKey = toDateKey(new Date());
+      const alreadyShowingToday =
+        todayKey >= toDateKey(rangeBefore.start) && todayKey <= toDateKey(rangeBefore.end);
+
       state.anchorDate = new Date();
-      fetchAgenda(false);
+      const hojeLabel = new Intl.DateTimeFormat("pt-BR", {
+        timeZone: TZ,
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+      }).format(new Date());
+
+      if (alreadyShowingToday) {
+        highlightTodayElement();
+        showToast(`Você já está no período atual · Hoje: ${hojeLabel}`);
+        return;
+      }
+
+      await fetchAgenda(false);
+      highlightTodayElement();
+      showToast(`Voltando para hoje · ${hojeLabel}`);
     });
 
     document.getElementById("btnRefresh").addEventListener("click", () => {

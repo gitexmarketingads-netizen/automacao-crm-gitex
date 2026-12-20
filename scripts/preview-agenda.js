@@ -32,6 +32,12 @@ const server = http.createServer(async (req, res) => {
     return agendaHandler(req, wrapRes(res));
   }
 
+  if (url.pathname === "/logo-gitex.png" || url.pathname === "/agenda/logo-gitex.png") {
+    const img = fs.readFileSync(path.join(ROOT, "public", "agenda", "logo-gitex.png"));
+    res.writeHead(200, { "Content-Type": "image/png" });
+    return res.end(img);
+  }
+
   if (url.pathname === "/" || url.pathname === "/agenda" || url.pathname === "/agenda/") {
     const html = fs.readFileSync(AGENDA_HTML, "utf8");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
