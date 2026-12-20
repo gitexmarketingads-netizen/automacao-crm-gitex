@@ -484,6 +484,21 @@
       background: #fcfdff;
     }
 
+    .day-column.is-past-day {
+      background: #edf1f6;
+      border-color: #d4dce7;
+    }
+
+    .day-column.is-past-day .day-header {
+      background: #e4eaf2;
+      border-bottom-color: #d4dce7;
+    }
+
+    .day-column.is-past-day .day-num,
+    .day-column.is-past-day .day-name {
+      color: var(--text-secondary);
+    }
+
     .day-header {
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
@@ -563,7 +578,14 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    .past-check {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--card-accent-dark, #475569);
+      line-height: 1;
     }
 
     .event-card:hover {
@@ -685,6 +707,16 @@
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
+    }
+
+    .timeline-card.is-past-day {
+      background: #edf1f6;
+      border-color: #d4dce7;
+    }
+
+    .timeline-card.is-past-day .day-header {
+      background: #e4eaf2;
+      border-bottom-color: #d4dce7;
     }
 
     .timeline-card.is-today {
@@ -823,7 +855,15 @@
 
     .month-cell.other-month {
       background: #f8fafc;
-      opacity: 0.55;
+      opacity: 0.5;
+    }
+
+    .month-cell.is-past-day {
+      background: #edf1f6;
+    }
+
+    .month-cell.is-past-day .month-day-num {
+      color: var(--text-muted);
     }
 
     .month-cell.is-today {
@@ -885,6 +925,16 @@
       border-radius: var(--radius-md);
       overflow: hidden;
       box-shadow: var(--shadow-sm);
+    }
+
+    .list-day-group.is-past-day {
+      background: #edf1f6;
+      border-color: #d4dce7;
+    }
+
+    .list-day-group.is-past-day .list-day-header {
+      background: #e4eaf2;
+      color: var(--text-secondary);
     }
 
     .list-day-header {
@@ -2012,9 +2062,16 @@
         valorTotal > 0 ? "Em oportunidades vinculadas" : "Sem valores cadastrados";
     }
 
+    function isPastEvent(ev) {
+      const ref = ev.endTime || ev.startTime;
+      if (!ref) return false;
+      return new Date(ref).getTime() < Date.now();
+    }
+
     function renderEventCard(ev) {
       const t = getVisualTheme(ev);
       const st = getStatusInfo(ev.status);
+      const past = isPastEvent(ev);
       const horario = `${formatTime(ev.startTime)}–${formatTime(ev.endTime)}`;
       const preco = formatCurrency(ev.valor);
 
@@ -2026,13 +2083,15 @@
       return `
         <button
           type="button"
-          class="event-card"
+          class="event-card ${past ? "is-past" : ""}"
           data-event-id="${escapeHtml(ev.id)}"
           style="--card-accent:${t.accent};--card-accent-dark:${t.accentDark};--card-bg:${t.bg};--card-border:${t.border};--card-badge-bg:${t.badgeBg};--card-badge-text:${t.badgeText};"
         >
           <div class="event-top">
             <span class="event-time">
-              <span class="status-dot" style="background:${st.color};" title="${escapeHtml(st.label)}"></span>
+              ${past
+                ? `<span class="past-check" title="Agendamento anterior">✓</span>`
+                : `<span class="status-dot" style="background:${st.color};" title="${escapeHtml(st.label)}"></span>`}
               ${horario}
             </span>
             <span class="type-badge">${t.badgeLabel}</span>
@@ -2068,6 +2127,7 @@
             const key = toDateKey(d);
             const list = byDay.get(key) || [];
             const isToday = key === todayKey;
+            const isPastDay = key < todayKey;
             const dow = d.getDay();
             const isWeekend = dow === 0 || dow === 6;
             const weekday = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "short" })
@@ -2076,7 +2136,7 @@
             const dayNum = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit" }).format(d);
 
             return `
-              <section class="day-column ${isToday ? "is-today" : ""} ${isWeekend ? "is-weekend" : ""} ${list.length === 0 ? "is-empty-day" : ""}">
+              <section class="day-column ${isToday ? "is-today" : ""} ${isPastDay ? "is-past-day" : ""} ${isWeekend ? "is-weekend" : ""} ${list.length === 0 ? "is-empty-day" : ""}">
                 <header class="day-header">
                   <div>
                     <div class="day-name">${weekday}</div>
@@ -2099,7 +2159,9 @@
     function renderDayView(range, events) {
       const d = range.days[0];
       const dayKey = toDateKey(d);
-      const isToday = dayKey === toDateKey(new Date());
+      const todayKey = toDateKey(new Date());
+      const isToday = dayKey === todayKey;
+      const isPastDay = dayKey < todayKey;
       const weekday = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "short" })
         .format(d)
         .replace(".", "");
@@ -2121,7 +2183,7 @@
 
       if (events.length === 0) {
         return `
-          <section class="timeline-card ${isToday ? "is-today" : ""}">
+          <section class="timeline-card ${isToday ? "is-today" : ""} ${isPastDay ? "is-past-day" : ""}">
             ${headerHtml}
             <div class="state-box" style="border:none;border-radius:0;box-shadow:none;">
               <div style="font-size:28px;margin-bottom:8px;">✨</div>
@@ -2146,7 +2208,7 @@
 
       return `
         <div class="day-focus-layout">
-          <section class="timeline-card ${isToday ? "is-today" : ""}">
+          <section class="timeline-card ${isToday ? "is-today" : ""} ${isPastDay ? "is-past-day" : ""}">
             ${headerHtml}
             <div class="timeline-body">
               ${[...byHour.entries()].map(([hour, list]) => `
@@ -2195,6 +2257,7 @@
               const key = toDateKey(d);
               const list = byDay.get(key) || [];
               const isToday = key === todayKey;
+              const isPastDay = key < todayKey;
               const isOther = d.getMonth() !== range.monthIndex;
               const dayNum = d.getDate();
 
@@ -2202,7 +2265,7 @@
               const extraMobile = list.length - visibleMobile.length;
 
               return `
-                <div class="month-cell ${isOther ? "other-month" : ""} ${isToday ? "is-today" : ""}" data-open-day="${key}">
+                <div class="month-cell ${isOther ? "other-month" : ""} ${isToday ? "is-today" : ""} ${!isOther && isPastDay ? "is-past-day" : ""}" data-open-day="${key}">
                   <div class="month-day-num">
                     <span>${dayNum}</span>
                     ${list.length > 0 ? `<span class="month-day-count" style="font-size:10px;color:#64748b;">${list.length}</span>` : ""}
@@ -2210,22 +2273,24 @@
                   <div class="month-mobile-chips">
                     ${visibleMobile.map((ev) => {
                       const t = getVisualTheme(ev);
+                      const past = isPastEvent(ev);
                       const shortName = (ev.cliente || ev.servico || "").trim().split(/\s+/)[0] || ev.servico;
-                      return `<span class="month-mobile-chip" style="--card-accent:${t.accent};" title="${escapeHtml(ev.cliente + ' — ' + ev.servico)}">${escapeHtml(shortName)}</span>`;
+                      return `<span class="month-mobile-chip ${past ? "is-past" : ""}" style="--card-accent:${t.accent};" title="${escapeHtml(ev.cliente + ' — ' + ev.servico)}">${escapeHtml(shortName)}</span>`;
                     }).join("")}
                     ${extraMobile > 0 ? `<span class="month-mobile-more">+${extraMobile}</span>` : ""}
                   </div>
                   ${list.map((ev) => {
                     const t = getVisualTheme(ev);
+                    const past = isPastEvent(ev);
                     return `
                       <button
                         type="button"
-                        class="month-pill"
+                        class="month-pill ${past ? "is-past" : ""}"
                         data-event-id="${escapeHtml(ev.id)}"
                         style="--card-accent:${t.accent};--card-bg:${t.bg};"
                         title="${escapeHtml(formatTime(ev.startTime) + ' · ' + ev.cliente + ' — ' + ev.servico)}"
                       >
-                        <strong>${formatTime(ev.startTime)}</strong> ${escapeHtml(ev.cliente)}
+                        <strong>${past ? "✓ " : ""}${formatTime(ev.startTime)}</strong> ${escapeHtml(ev.cliente)}
                       </button>
                     `;
                   }).join("")}
@@ -2255,9 +2320,11 @@
         byDay.get(k).push(ev);
       }
 
+      const todayKey = toDateKey(new Date());
       return `
         <div class="list-wrap">
           ${[...byDay.entries()].map(([dayKey, list]) => {
+            const isPastDay = dayKey < todayKey;
             const label = new Intl.DateTimeFormat("pt-BR", {
               timeZone: TZ,
               weekday: "long",
@@ -2265,7 +2332,7 @@
               month: "long",
             }).format(new Date(`${dayKey}T12:00:00-03:00`));
             return `
-              <section class="list-day-group">
+              <section class="list-day-group ${isPastDay ? "is-past-day" : ""}">
                 <header class="list-day-header">
                   <span>${label}</span>
                   <span class="day-count">${list.length} ${list.length === 1 ? "item" : "itens"}</span>
