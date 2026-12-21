@@ -22,6 +22,7 @@
       "orcamentoEnviado": "52dcf168-cc02-4406-88ed-63c6a7d701ba",
       "servicoAgendado": "2ce04cf4-077b-49f7-9105-ea59e261b506",
       "revisaoHumana": "b78bfbd5-ff16-48de-90b3-f328b39a3b30",
+      "servicoRealizado": "9d13def2-0279-4000-a216-9558032eca8d",
       "perdido": "c697c264-36d3-4060-88b7-4a0953358798"
     },
     "etapasProtegidas": [
@@ -30,6 +31,7 @@
     "etapasComNota": [
       "2ce04cf4-077b-49f7-9105-ea59e261b506",
       "b78bfbd5-ff16-48de-90b3-f328b39a3b30",
+      "9d13def2-0279-4000-a216-9558032eca8d",
       "c697c264-36d3-4060-88b7-4a0953358798"
     ],
     "calendarios": {

@@ -3,6 +3,7 @@ import { getClienteConfig, getFeatureFlags } from "../lib/config.js";
 import { executarRodadaFollowup } from "../lib/followup-motor.js";
 import { criarClienteGHL } from "../lib/ghl.js";
 import { executarReconciliacaoLid } from "../lib/reconciliar-lid.js";
+import { promoverServicosAgendadosVencidos } from "../lib/servico-realizado.js";
 
 function queryTrue(val) {
   return ["1", "true", "sim", "yes", "on"].includes(String(val || "").trim().toLowerCase());
@@ -61,6 +62,13 @@ export default async function handler(req, res) {
     await repo.garantirEstrutura();
     const ghl = criarClienteGHL();
 
+    // Promove automaticamente cards em Serviço Agendado cuja data já passou há +3h para Serviço Realizado (sem alterar status open -> won)
+    const servicosRealizados = await promoverServicosAgendadosVencidos({
+      ghl,
+      config,
+      aplicar: !dryParam && flags.movimentacaoEtapasAtiva,
+    }).catch((err) => ({ ok: false, erro: String(err?.message || err).slice(0, 180) }));
+
     const resumo = await executarRodadaFollowup({
       ghl,
       repo,
@@ -86,7 +94,7 @@ export default async function handler(req, res) {
       })
     );
 
-    return res.status(200).json({ ok: true, reconciliacaoLid, ...resumo });
+    return res.status(200).json({ ok: true, reconciliacaoLid, servicosRealizados, ...resumo });
   } catch (err) {
     console.error("[followup-rodada] Falha:", err.message);
     return res.status(500).json({ ok: false, error: "Falha ao executar rodada de follow-up" });
