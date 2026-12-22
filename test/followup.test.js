@@ -25,17 +25,18 @@ import {
   stripEmojis,
 } from "../lib/followup.js";
 
-test("Relógio útil: respeita Seg–Sex 07:30–17:00 e congela à noite, sábado e domingo", () => {
-  // Sexta 2026-12-18 16:00 até Segunda 2026-12-21 08:30
-  // Sexta: 16:00-17:00 = 1h | Sábado: 0h | Domingo: 0h | Segunda: 07:30-08:30 = 1h => Total = 2h úteis
-  const inicio = montarTimestampBrasilia(2026, 12, 18, 16, 0);
+test("Relógio útil: respeita Seg–Sex 07:30–18:00 e congela à noite, sábado e domingo", () => {
+  // Sexta 2026-12-18 17:00 até Segunda 2026-12-21 08:30
+  // Sexta: 17:00-18:00 = 1h | Sábado: 0h | Domingo: 0h | Segunda: 07:30-08:30 = 1h => Total = 2h úteis
+  const inicio = montarTimestampBrasilia(2026, 12, 18, 17, 0);
   const fim = montarTimestampBrasilia(2026, 12, 21, 8, 30);
   const horas = calcularHorasUteisEntre(inicio, fim);
   assert.equal(horas, 2);
 
   assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 18, 7, 29)), false); // Sex 07:29
   assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 18, 7, 30)), true);  // Sex 07:30
-  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 18, 17, 0)), false); // Sex 17:00
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 18, 17, 59)), true); // Sex 17:59
+  assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 18, 18, 0)), false); // Sex 18:00
   assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 19, 8, 0)), false);  // Sáb 08:00
   assert.equal(estaDentroJanelaComercial(montarTimestampBrasilia(2026, 12, 20, 10, 0)), false); // Dom 10:00
 });
