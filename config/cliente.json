@@ -77,6 +77,11 @@
     "alertaPromessaMinutos": 60,
     "alertaJanelaMaximaHoras": 48,
     "alertaVacuoHorasUteis": 4,
+    "conferenciaBaixa": {
+      "ativa": true,
+      "horasMinimasEmServicoRealizado": 24,
+      "maxPerguntasPorRodada": 3
+    },
     "maxPorRodada": 5,
     "reguas": {
       "orcamentoEnviado": {

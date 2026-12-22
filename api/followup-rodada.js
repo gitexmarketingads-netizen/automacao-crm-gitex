@@ -1,5 +1,6 @@
 import { criarBanco, criarRepositorio } from "../lib/banco.js";
 import { getClienteConfig, getFeatureFlags } from "../lib/config.js";
+import { executarConferenciaBaixaGrupo } from "../lib/conferencia-baixa.js";
 import { executarRodadaFollowup } from "../lib/followup-motor.js";
 import { criarClienteGHL } from "../lib/ghl.js";
 import { executarReconciliacaoLid } from "../lib/reconciliar-lid.js";
@@ -78,6 +79,16 @@ export default async function handler(req, res) {
       ignorarJanelaComercial: ignorarJanela,
     });
 
+    // Conferência interativa de baixa no GITEX avisos GRUPO (lê respostas de pagamento e pergunta sobre cards > 24h em Serviço Realizado)
+    const conferenciaBaixa = await executarConferenciaBaixaGrupo({
+      ghl,
+      repo,
+      config,
+      flags,
+      dryRun,
+      ignorarJanelaComercial: ignorarJanela,
+    }).catch((err) => ({ ok: false, erro: String(err?.message || err).slice(0, 180) }));
+
     console.info(
       JSON.stringify({
         event: "gitex_followup_rodada",
@@ -89,12 +100,20 @@ export default async function handler(req, res) {
         reagendados: resumo.reagendados,
         baixasAplicadas: resumo.baixasAplicadas,
         alertas: resumo.alertas,
+        conferenciaBaixa: conferenciaBaixa?.executada
+          ? {
+              aguardando: conferenciaBaixa.aguardandoAtivas,
+              ganho: conferenciaBaixa.baixasGanho,
+              perdido: conferenciaBaixa.baixasPerdido,
+              perguntas: conferenciaBaixa.perguntasEnviadas,
+            }
+          : conferenciaBaixa?.erro || null,
         erros: resumo.erros,
         reconciliacaoLid: reconciliacaoLid?.contadores || reconciliacaoLid?.motivo || null,
       })
     );
 
-    return res.status(200).json({ ok: true, reconciliacaoLid, servicosRealizados, ...resumo });
+    return res.status(200).json({ ok: true, reconciliacaoLid, servicosRealizados, conferenciaBaixa, ...resumo });
   } catch (err) {
     console.error("[followup-rodada] Falha:", err.message);
     return res.status(500).json({ ok: false, error: "Falha ao executar rodada de follow-up" });
