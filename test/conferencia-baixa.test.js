@@ -134,7 +134,13 @@ test("executarConferenciaBaixaGrupo aplica baixas ganho/perdido, resolve manual 
       ];
     },
     async getContact(cid) {
-      return { id: cid, firstName: cid === "c_4" ? "Ana" : "Bruno", lastName: cid === "c_4" ? "Paula" : "Recente", tags: ["google"] };
+      return {
+        id: cid,
+        firstName: cid === "c_4" ? "Ana" : "Bruno",
+        lastName: cid === "c_4" ? "Paula" : "Recente",
+        phone: "+55 19 99888-1234",
+        tags: ["google"],
+      };
     },
   };
 
@@ -169,4 +175,6 @@ test("executarConferenciaBaixaGrupo aplica baixas ganho/perdido, resolve manual 
   assert.ok(msgsEnviadas[1].message.includes("Perdido"));
   assert.ok(msgsEnviadas[2].message.includes("CONFERÊNCIA DE BAIXA #4"));
   assert.ok(msgsEnviadas[2].message.includes("Ana Paula"));
+  assert.ok(msgsEnviadas[2].message.includes("(19) 99888-1234"));
+  assert.ok(msgsEnviadas[2].message.includes("https://wa.me/5519998881234"));
 });
