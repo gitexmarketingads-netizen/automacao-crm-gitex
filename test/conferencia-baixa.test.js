@@ -15,32 +15,42 @@ test("extrairValorMonetarioTexto extrai valores em reais e ignora código #id e 
   assert.equal(extrairValorMonetarioTexto("#12 ganho (19) 98110-3989"), null);
 });
 
-test("detectarComandoBaixaDeterministico reconhece #codigo, Reply do WhatsApp e bloqueia 'ainda não pagou'", () => {
+test("detectarComandoBaixaDeterministico aceita APENAS Reply do WhatsApp na mensagem de conferência", () => {
   const lista = [
     { id: 1, nome_cliente: "João Silva" },
     { id: 2, nome_cliente: "Maria Souza" },
   ];
 
-  const c1 = detectarComandoBaixaDeterministico("#1 ganho 480", lista);
-  assert.equal(c1?.codigo, 1);
-  assert.equal(c1?.acao, "ganho");
-  assert.equal(c1?.valor, 480);
+  // Mensagem solta sem Reply (mesmo com #1) é IGNORADA!
+  assert.equal(detectarComandoBaixaDeterministico("#1 ganho 480", lista), null);
+  assert.equal(detectarComandoBaixaDeterministico("João pagou 480", lista), null);
+  assert.equal(detectarComandoBaixaDeterministico("a blz", lista), null);
 
-  const c2 = detectarComandoBaixaDeterministico("#2 perdido cancelou", lista);
-  assert.equal(c2?.codigo, 2);
-  assert.equal(c2?.acao, "perdido");
-
-  const reply = detectarComandoBaixaDeterministico(
-    "↩️ Reply message: *CONFERÊNCIA DE BAIXA #2 — SERVIÇO REALIZADO*\n➡️ Message: Sim, já pagou R$ 520 pode dar baixa",
+  // Reply na pergunta #1 -> Ganho com valor
+  const r1 = detectarComandoBaixaDeterministico(
+    "↩️ Reply message: *CONFERÊNCIA DE BAIXA #1 — SERVIÇO REALIZADO*\n➡️ Message: Sim, já pagou R$ 480 pode dar baixa",
     lista
   );
-  assert.equal(reply?.codigo, 2);
-  assert.equal(reply?.acao, "ganho");
-  assert.equal(reply?.valor, 520);
+  assert.equal(r1?.codigo, 1);
+  assert.equal(r1?.acao, "ganho");
+  assert.equal(r1?.valor, 480);
 
-  // Travas de segurança: nunca baixa se ainda não pagou ou se é conversa solta
-  assert.equal(detectarComandoBaixaDeterministico("#1 ainda não pagou, vou confirmar", lista), null);
-  assert.equal(detectarComandoBaixaDeterministico("a blz", lista), null);
+  // Reply na pergunta #2 -> Perdido
+  const r2 = detectarComandoBaixaDeterministico(
+    "↩️ Reply message: *CONFERÊNCIA DE BAIXA #2 — SERVIÇO REALIZADO*\n➡️ Message: Cancelou, não fez",
+    lista
+  );
+  assert.equal(r2?.codigo, 2);
+  assert.equal(r2?.acao, "perdido");
+
+  // Trava de segurança: Reply dizendo que ainda não pagou -> NÃO dá baixa!
+  assert.equal(
+    detectarComandoBaixaDeterministico(
+      "↩️ Reply message: *CONFERÊNCIA DE BAIXA #1 — SERVIÇO REALIZADO*\n➡️ Message: Ainda não pagou, vou confirmar",
+      lista
+    ),
+    null
+  );
   assert.equal(ehMensagemDoProprioBotNoGrupo({ body: "*CONFERÊNCIA DE BAIXA #1*" }), true);
   assert.equal(ehMensagemDoProprioBotNoGrupo({ body: "*Baixa aplicada (#1):* João" }), true);
 });
@@ -90,8 +100,19 @@ test("executarConferenciaBaixaGrupo aplica baixas ganho/perdido, resolve manual 
       return {
         messages: [
           { id: "m_bot", direction: "outbound", body: "*CONFERÊNCIA DE BAIXA #1 — SERVIÇO REALIZADO*", dateAdded: ha2h },
-          { id: "m_ok", direction: "outbound", body: "#1 ganho 480", dateAdded: ha1h },
-          { id: "m_nat", direction: "inbound", body: "5519983684016 Rene:\n\nMaria Souza cancelou, marca perdido", dateAdded: ha1h },
+          {
+            id: "m_ok",
+            direction: "outbound",
+            body: "↩️ Reply message: *CONFERÊNCIA DE BAIXA #1 — SERVIÇO REALIZADO*\n➡️ Message: Sim já pagou 480",
+            dateAdded: ha1h,
+          },
+          {
+            id: "m_nat",
+            direction: "inbound",
+            body: "5519983684016 Rene:\n\n↩️ Reply message: *CONFERÊNCIA DE BAIXA #2 — SERVIÇO REALIZADO*\n➡️ Message: Acabou não rolando o serviço",
+            dateAdded: ha1h,
+          },
+          { id: "m_solta", direction: "outbound", body: "Maria Souza pagou 999", dateAdded: ha1h },
           { id: "m_noise", direction: "outbound", body: "a blz", dateAdded: ha1h },
         ],
       };
