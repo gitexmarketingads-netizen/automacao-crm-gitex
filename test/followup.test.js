@@ -525,3 +525,59 @@ test("Radar de SLA: detecta resposta sem '?' em Serviço Agendado e promessa pen
   assert.equal(agendados[1].tipo, "cliente_aguardando_retorno");
   assert.equal(ignorados.length, 0);
 });
+
+test("Alerta emergencial: cancela se equipe respondeu depois da msg de origem e cliente só mandou 'Obrigado'", async () => {
+  const enviados = [];
+  const statusMarcados = [];
+
+  const repoMock = {
+    async listarAlertasProntos() {
+      return [
+        {
+          id: 99,
+          contact_id: "c_junior",
+          opportunity_id: "opp_junior",
+          tipo: "duvida_sem_resposta",
+          resumo: "Achou valor caro",
+          chave_dedup: "emerg:c_junior:m_audio_1333",
+        },
+      ];
+    },
+    async marcarAlertaStatus(id, status, motivo) {
+      statusMarcados.push({ id, status, motivo });
+    },
+  };
+
+  const ghlMock = {
+    locationId: "loc1",
+    async getOpportunity() {
+      return { id: "opp_junior", status: "open" };
+    },
+    async getRecentMessages() {
+      return {
+        messages: [
+          { id: "m_audio_1333", direction: "inbound", body: "Eles estão achando caro, te aviso, tá bom?" },
+          { id: "m_eqp_1341", direction: "outbound", body: "Entendi, fico a disposição" },
+          { id: "m_cli_1342", direction: "inbound", body: "Obrigado" },
+        ],
+      };
+    },
+    async sendMessage(payload) {
+      enviados.push(payload);
+    },
+  };
+
+  const terca14h = new Date(montarTimestampBrasilia(2026, 12, 22, 14, 0));
+  const res = await processarAlertasEmergenciaisPendentes({
+    ghl: ghlMock,
+    repo: repoMock,
+    flags: { followupAtivo: true, alertaDelayMinutos: 12 },
+    dryRun: false,
+    agora: terca14h,
+  });
+
+  assert.equal(res.canceladosEquipeRespondeu, 1);
+  assert.equal(res.enviados, 0);
+  assert.equal(enviados.length, 0);
+  assert.deepEqual(statusMarcados[0], { id: 99, status: "cancelado", motivo: "equipe_ja_respondeu" });
+});
