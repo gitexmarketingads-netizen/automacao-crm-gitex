@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   ajustarDataParaJanelaComercial,
+  alertasEstaoPausados,
   calcularHorasUteisEntre,
   estaDentroJanelaComercial,
   montarTimestampBrasilia,
@@ -129,7 +130,7 @@ test("Alerta emergencial 15 min: cancela se equipe já respondeu; envia se ainda
     },
   };
 
-  const sexta10h = new Date(montarTimestampBrasilia(2026, 12, 18, 10, 0));
+  const sexta10h = new Date(montarTimestampBrasilia(2027, 1, 8, 10, 0));
   const res = await processarAlertasEmergenciaisPendentes({
     ghl: ghlMock,
     repo: repoMock,
@@ -227,7 +228,7 @@ test("Alerta emergencial: cancela silenciosamente se a oportunidade já foi marc
     },
   };
 
-  const sexta10h = new Date(montarTimestampBrasilia(2026, 12, 18, 10, 0));
+  const sexta10h = new Date(montarTimestampBrasilia(2027, 1, 8, 10, 0));
   const res = await processarAlertasEmergenciaisPendentes({
     ghl: ghlMock,
     repo: repoMock,
@@ -282,7 +283,7 @@ test("Alerta emergencial com resumo contextual IA: envia Resumo enxuto sem colar
     },
   };
 
-  const sexta10h = new Date(montarTimestampBrasilia(2026, 12, 18, 10, 0));
+  const sexta10h = new Date(montarTimestampBrasilia(2027, 1, 8, 10, 0));
   const res = await processarAlertasEmergenciaisPendentes({
     ghl: ghlMock,
     repo: repoMock,
@@ -415,7 +416,7 @@ test("Alerta de promessa pendente: envia em Serviço Agendado se ninguém voltou
     },
   };
 
-  const sexta10h = new Date(montarTimestampBrasilia(2026, 12, 18, 10, 0));
+  const sexta10h = new Date(montarTimestampBrasilia(2027, 1, 8, 10, 0));
   const res = await processarAlertasEmergenciaisPendentes({
     ghl: ghlMock,
     repo: repoMock,
@@ -434,7 +435,7 @@ test("Alerta de promessa pendente: envia em Serviço Agendado se ninguém voltou
 });
 
 test("Radar de SLA: detecta resposta sem '?' em Serviço Agendado e promessa pendente sem disparar Bia", async () => {
-  const agoraMs = montarTimestampBrasilia(2026, 12, 18, 15, 0);
+  const agoraMs = montarTimestampBrasilia(2027, 1, 8, 15, 0);
   const ha30Min = new Date(agoraMs - 30 * 60 * 1000).toISOString();
   const ha75Min = new Date(agoraMs - 75 * 60 * 1000).toISOString();
   const agendados = [];
@@ -567,7 +568,7 @@ test("Alerta emergencial: cancela se equipe respondeu depois da msg de origem e 
     },
   };
 
-  const terca14h = new Date(montarTimestampBrasilia(2026, 12, 22, 14, 0));
+  const terca14h = new Date(montarTimestampBrasilia(2027, 1, 5, 14, 0));
   const res = await processarAlertasEmergenciaisPendentes({
     ghl: ghlMock,
     repo: repoMock,
@@ -580,4 +581,10 @@ test("Alerta emergencial: cancela se equipe respondeu depois da msg de origem e 
   assert.equal(res.enviados, 0);
   assert.equal(enviados.length, 0);
   assert.deepEqual(statusMarcados[0], { id: 99, status: "cancelado", motivo: "equipe_ja_respondeu" });
+});
+
+test("Recesso de alertas: pausa até 03/01/2027 inclusive e retoma automaticamente em 04/01/2027", () => {
+  assert.equal(alertasEstaoPausados(montarTimestampBrasilia(2026, 12, 24, 10, 0)), true);
+  assert.equal(alertasEstaoPausados(montarTimestampBrasilia(2027, 1, 3, 23, 59)), true);
+  assert.equal(alertasEstaoPausados(montarTimestampBrasilia(2027, 1, 4, 7, 30)), false);
 });

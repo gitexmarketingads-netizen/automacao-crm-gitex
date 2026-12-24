@@ -76,6 +76,7 @@
     "alertaDelayMinutos": 12,
     "alertaPromessaMinutos": 60,
     "alertaJanelaMaximaHoras": 48,
+    "alertasPausadosAte": "2027-01-03",
     "alertaVacuoHorasUteis": 4,
     "conferenciaBaixa": {
       "ativa": true,

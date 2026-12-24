@@ -56,7 +56,7 @@ test("detectarComandoBaixaDeterministico aceita APENAS Reply do WhatsApp na mens
 });
 
 test("executarConferenciaBaixaGrupo aplica baixas ganho/perdido, resolve manual e pergunta sobre cards > 24h", async () => {
-  const agoraMs = montarTimestampBrasilia(2026, 12, 22, 10, 0);
+  const agoraMs = montarTimestampBrasilia(2027, 1, 5, 10, 0);
   const ha30h = new Date(agoraMs - 30 * 60 * 60 * 1000).toISOString();
   const ha5h = new Date(agoraMs - 5 * 60 * 60 * 1000).toISOString();
   const ha2h = new Date(agoraMs - 2 * 60 * 60 * 1000).toISOString();
