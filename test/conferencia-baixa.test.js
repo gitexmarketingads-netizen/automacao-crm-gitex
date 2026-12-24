@@ -6,6 +6,7 @@ import {
   executarConferenciaBaixaGrupo,
   extrairValorMonetarioTexto,
 } from "../lib/conferencia-baixa.js";
+import { getClienteConfig } from "../lib/config.js";
 import { montarTimestampBrasilia } from "../lib/followup-relogio.js";
 
 test("extrairValorMonetarioTexto extrai valores em reais e ignora código #id e telefone", () => {
@@ -144,9 +145,13 @@ test("executarConferenciaBaixaGrupo aplica baixas ganho/perdido, resolve manual 
     },
   };
 
+  const cfgTeste = structuredClone(getClienteConfig());
+  cfgTeste.followup.conferenciaBaixa.ativa = true;
+
   const res = await executarConferenciaBaixaGrupo({
     ghl: ghlMock,
     repo: repoMock,
+    config: cfgTeste,
     flags: { followupAtivo: true },
     dryRun: false,
     agora: new Date(agoraMs),

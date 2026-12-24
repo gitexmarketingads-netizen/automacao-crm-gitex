@@ -79,7 +79,7 @@
     "alertasPausadosAte": "2027-01-03",
     "alertaVacuoHorasUteis": 4,
     "conferenciaBaixa": {
-      "ativa": true,
+      "ativa": false,
       "horasMinimasEmServicoRealizado": 24,
       "maxPerguntasPorRodada": 3
     },
