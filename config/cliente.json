@@ -83,6 +83,14 @@
       "horasMinimasEmServicoRealizado": 24,
       "maxPerguntasPorRodada": 3
     },
+    "relatorioDiario": {
+      "ativa": true,
+      "horarioInicio": "17:00",
+      "horarioFim": "18:30",
+      "horasAposVisita": 4,
+      "horasEmServicoRealizado": 24,
+      "maxItensPorBloco": 12
+    },
     "maxPorRodada": 5,
     "reguas": {
       "orcamentoEnviado": {

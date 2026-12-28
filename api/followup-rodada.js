@@ -4,6 +4,7 @@ import { executarConferenciaBaixaGrupo } from "../lib/conferencia-baixa.js";
 import { executarRodadaFollowup } from "../lib/followup-motor.js";
 import { criarClienteGHL } from "../lib/ghl.js";
 import { executarReconciliacaoLid } from "../lib/reconciliar-lid.js";
+import { executarRelatorioDiarioGrupo } from "../lib/relatorio-diario.js";
 import { promoverServicosAgendadosVencidos } from "../lib/servico-realizado.js";
 
 function queryTrue(val) {
@@ -89,6 +90,16 @@ export default async function handler(req, res) {
       ignorarJanelaComercial: ignorarJanela,
     }).catch((err) => ({ ok: false, erro: String(err?.message || err).slice(0, 180) }));
 
+    // Relatório consolidado de fim de dia no GITEX avisos GRUPO (1x/dia às 17h: Visitas vencidas + Serviços Realizados > 24h + Revisão Humana)
+    const relatorioDiario = await executarRelatorioDiarioGrupo({
+      ghl,
+      repo,
+      config,
+      flags,
+      dryRun,
+      ignorarJanelaComercial: ignorarJanela,
+    }).catch((err) => ({ ok: false, erro: String(err?.message || err).slice(0, 180) }));
+
     console.info(
       JSON.stringify({
         event: "gitex_followup_rodada",
@@ -113,7 +124,7 @@ export default async function handler(req, res) {
       })
     );
 
-    return res.status(200).json({ ok: true, reconciliacaoLid, servicosRealizados, conferenciaBaixa, ...resumo });
+    return res.status(200).json({ ok: true, reconciliacaoLid, servicosRealizados, conferenciaBaixa, relatorioDiario, ...resumo });
   } catch (err) {
     console.error("[followup-rodada] Falha:", err.message);
     return res.status(500).json({ ok: false, error: "Falha ao executar rodada de follow-up" });
