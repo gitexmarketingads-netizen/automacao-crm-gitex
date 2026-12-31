@@ -1,5 +1,12 @@
 {
+  "rewrites": [
+    { "source": "/api/alertas-sla", "destination": "/api/operacao?rotina=alertas-sla" },
+    { "source": "/api/conferencia-visitas", "destination": "/api/operacao?rotina=conferencia-visitas" },
+    { "source": "/api/conferencia-servicos", "destination": "/api/operacao?rotina=conferencia-servicos" },
+    { "source": "/api/relatorio-diario", "destination": "/api/operacao?rotina=relatorio-diario" }
+  ],
   "functions": {
+    "api/operacao.js": { "maxDuration": 60 },
     "api/processar-evento.js": {
       "maxDuration": 60,
       "experimentalTriggers": [

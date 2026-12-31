@@ -220,7 +220,7 @@ export async function processarContato(job, { modoSomenteLeituraLocal = false } 
     // 7. Montar plano de ações e aplicar conforme feature flags
     const agendamentosContato =
       decisao.etapa_sugerida === "servicoRealizado"
-        ? await ghl.getContactAppointments(contactId).catch(() => [])
+        ? await ghl.getContactAppointments(contactId)
         : [];
 
     const plano = montarPlanoDeAcoes({

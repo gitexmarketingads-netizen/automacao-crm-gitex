@@ -43,6 +43,7 @@ test("montarPlanoDeAcoes bloqueia servicoRealizado se existe agendamento futuro 
     },
     decisao: {
       etapa_sugerida: "servicoRealizado",
+      execucao_confirmada: true,
       valor_orcado: null,
       servico: "Descupinização",
       praga: "Cupim",

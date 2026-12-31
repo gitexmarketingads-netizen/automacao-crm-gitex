@@ -1,11 +1,9 @@
 import { criarBanco, criarRepositorio } from "../lib/banco.js";
 import { getClienteConfig, getFeatureFlags } from "../lib/config.js";
-import { executarConferenciaBaixaGrupo } from "../lib/conferencia-baixa.js";
 import { executarRodadaFollowup } from "../lib/followup-motor.js";
 import { criarClienteGHL } from "../lib/ghl.js";
 import { executarReconciliacaoLid } from "../lib/reconciliar-lid.js";
 import { executarRelatorioDiarioGrupo } from "../lib/relatorio-diario.js";
-import { promoverServicosAgendadosVencidos } from "../lib/servico-realizado.js";
 
 function queryTrue(val) {
   return ["1", "true", "sim", "yes", "on"].includes(String(val || "").trim().toLowerCase());
@@ -32,6 +30,10 @@ export default async function handler(req, res) {
 
   if (!autorizado) {
     return res.status(401).json({ ok: false, error: "Unauthorized" });
+  }
+
+  if (process.env.GITEX_OPERACAO_ATIVA === "true") {
+    return res.status(200).json({ ok: true, executada: false, motivo: "rotinas_separadas" });
   }
 
   const dryParam = queryTrue(req.query?.dry);
@@ -64,12 +66,7 @@ export default async function handler(req, res) {
     await repo.garantirEstrutura();
     const ghl = criarClienteGHL();
 
-    // Promove automaticamente cards em Serviço Agendado cuja data já passou há +3h para Serviço Realizado (sem alterar status open -> won)
-    const servicosRealizados = await promoverServicosAgendadosVencidos({
-      ghl,
-      config,
-      aplicar: !dryParam && flags.movimentacaoEtapasAtiva,
-    }).catch((err) => ({ ok: false, erro: String(err?.message || err).slice(0, 180) }));
+    const servicosRealizados = { executada: false, motivo: "aguardar_confirmacao" };
 
     const resumo = await executarRodadaFollowup({
       ghl,
@@ -80,15 +77,7 @@ export default async function handler(req, res) {
       ignorarJanelaComercial: ignorarJanela,
     });
 
-    // Conferência interativa de baixa no GITEX avisos GRUPO (lê respostas de pagamento e pergunta sobre cards > 24h em Serviço Realizado)
-    const conferenciaBaixa = await executarConferenciaBaixaGrupo({
-      ghl,
-      repo,
-      config,
-      flags,
-      dryRun,
-      ignorarJanelaComercial: ignorarJanela,
-    }).catch((err) => ({ ok: false, erro: String(err?.message || err).slice(0, 180) }));
+    const conferenciaBaixa = { executada: false, motivo: "baixa_manual_crm" };
 
     // Relatório consolidado de fim de dia no GITEX avisos GRUPO (1x/dia às 17h: Visitas vencidas + Serviços Realizados > 24h + Revisão Humana)
     const relatorioDiario = await executarRelatorioDiarioGrupo({

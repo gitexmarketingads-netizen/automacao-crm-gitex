@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { promoverServicosAgendadosVencidos } from "../lib/servico-realizado.js";
+import { conferirAgenda } from "../lib/servico-realizado.js";
 import { getClienteConfig } from "../lib/config.js";
 
-test("promoverServicosAgendadosVencidos move vencidos, ignora futuros e protege reagendamentos", async () => {
-  const config = getClienteConfig();
+test("conferirAgenda move vencidos, ignora futuros e protege reagendamentos", async () => {
+  const config = structuredClone(getClienteConfig());
+  config.ghl.etapas.conferirExecucao = "conferir";
   const calId = config.ghl.calendarios.servicoAgendado.calendarId;
   const agoraMs = Date.parse("2026-12-21T15:00:00.000Z"); // 12:00 BRT
 
@@ -14,9 +15,9 @@ test("promoverServicosAgendadosVencidos move vencidos, ignora futuros e protege 
   const ghlMock = {
     async getOpportunitiesByStage() {
       return [
-        { id: "o-vencido", contactId: "c-vencido", name: "Marcello 18Dez 09:00", status: "open" },
-        { id: "o-reagendar", contactId: "c-reagendar", name: "Viviane 21Dez 08:40", status: "open" },
-        { id: "o-futuro", contactId: "c-futuro", name: "Gilson 28Dez 09:00", status: "open" },
+        { id: "o-vencido", contactId: "c-vencido", name: "Marcello 18Dez 09:00", contact: {tags:["google"]}, status: "open" },
+        { id: "o-reagendar", contactId: "c-reagendar", name: "Viviane 21Dez 08:40", contact: {tags:["google"]}, status: "open" },
+        { id: "o-futuro", contactId: "c-futuro", name: "Gilson 28Dez 09:00", contact: {tags:["google"]}, status: "open" },
       ];
     },
     async getContactAppointments(cid) {
@@ -35,6 +36,7 @@ test("promoverServicosAgendadosVencidos move vencidos, ignora futuros e protege 
       }
       return { messages: [{ direction: "outbound", body: "video", dateAdded: "2026-12-18T14:50:00.000Z" }] };
     },
+    async getOpportunity() { return {status:"open",pipelineStageId: config.ghl.etapas.servicoAgendado}; },
     async getContactNotes() {
       return [];
     },
@@ -46,7 +48,7 @@ test("promoverServicosAgendadosVencidos move vencidos, ignora futuros e protege 
     },
   };
 
-  const resumo = await promoverServicosAgendadosVencidos({
+  const resumo = await conferirAgenda({
     ghl: ghlMock,
     config,
     horasAposAgendamento: 3,
@@ -59,7 +61,6 @@ test("promoverServicosAgendadosVencidos move vencidos, ignora futuros e protege 
   assert.equal(resumo.puladosFuturos, 1);
   assert.equal(movidos.length, 1);
   assert.equal(movidos[0].id, "o-vencido");
-  assert.equal(movidos[0].patch.pipelineStageId, config.ghl.etapas.servicoRealizado);
-  assert.equal(notasCriadas.length, 1);
-  assert.match(notasCriadas[0].body, /Ganho/);
+  assert.deepEqual(movidos[0].patch, { pipelineStageId: "conferir" });
+  assert.equal(notasCriadas.length, 0);
 });

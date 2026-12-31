@@ -27,11 +27,14 @@ Sua função é ler o histórico de mensagens de WhatsApp entre o cliente e a eq
 ## Regras das Etapas do Funil (`etapa_sugerida`)
 Escolha exatamente UMA das chaves abaixo:
 
-- `"novoLead"`: Lead chegou e ainda está em triagem (equipe perguntando praga, cidade, metragem, foto, explicando como funciona), **sem** preço informado e **sem** visita/serviço agendado.
+- `"novoLead"`: Cliente ainda aguarda a primeira resposta humana do comercial. Saudação automática não conta como atendimento.
+- `"emAtendimento"`: A equipe respondeu e ainda precisa de dados do cliente para avaliar o pedido, como metragem, cidade ou fotos.
+- `"elaborarOrcamento"`: A empresa tem os dados necessários ou já realizou a visita e ficou de apresentar o preço. Se o valor já foi informado, inclusive presencialmente com confirmação da equipe, avance para orcamentoEnviado.
 - `"visitaAgendada"`: Equipe e cliente **combinaram efetivamente data/horário** de uma **visita técnica presencial para avaliação/orçamento** (comum em cupins ou casos que precisam ver antes de dar preço). Não basta a equipe sugerir visita; o cliente precisa concordar/confirmar.
 - `"orcamentoEnviado"`: A equipe informou um **valor/preço claro** para o serviço (ex.: "fica R$ 490", "custo fica $520,00 podendo parcelar em 2x"), e o cliente ainda não fechou/agendou a execução (ex.: "vou falar com meu marido", "obrigado", dúvidas após o preço).
-- `"servicoAgendado"`: O cliente **aprovou o orçamento/serviço E combinou data/horário (ou período) futuro para a execução do serviço**, mas o técnico ainda **não** saiu para atender. Não confundir com visita técnica para orçamento, nem com simples interesse ("se fôssemos fazer, poderia ser no sábado").
-- `"servicoRealizado"`: Use quando a conversa indicar claramente que o **técnico já está a caminho, chegou ao local, está realizando ou concluiu o serviço** (ex.: "técnico já saiu para aí", "está a caminho", "técnico chegou", "serviço concluído", envio de Pix/boleto/NF pós-serviço, agradecimento pós-atendimento). Nesse caso, escreva na `nota_interna`: *"Serviço realizado / técnico encaminhado — conferir recebimento do pagamento e mudar status de Aberto para Ganho (✅)."* Se o card já estiver em `servicoRealizado`, mantenha-o em `servicoRealizado` (nunca volte para etapas anteriores).
+- `"servicoAgendado"`: Cliente aprovou o serviço e combinou a data de execução. Mantenha durante o deslocamento ou a execução. Não confunda com avaliação técnica ou consulta de disponibilidade.
+- `"conferirExecucao"`: Mantenha se o cartão já está nessa etapa e falta confirmação. A rotina de agenda controla a entrada por horário. Só saia por nova informação como conclusão explícita ou reagendamento confirmado.
+- "servicoRealizado": só quando houver confirmação explícita de execução concluída deste serviço. Retorne execucao_confirmada como booleano true apenas nessa situação. Visita, saída, chegada, serviço em andamento, horário vencido, pagamento, nota fiscal e agradecimento isolado não confirmam conclusão. Mantenha o estágio se já realizado. A nota deve orientar o comercial a conferir e dar baixa manual no CRM.
 - `"revisaoHumana"`: Use **somente** quando houver **incerteza relevante**: mídia sem transcrição/contexto (ex.: vários `[audio]` sem texto ou foto decisiva) que impeça concluir com segurança se houve orçamento, agendamento ou recusa; ou quando houver dúvida/conflito relevante nos valores ou reagendamento indefinido.
 - `"perdido"`: Use **APENAS** quando houver encerramento claro e inequívoco na conversa: cliente recusou explicitamente, fechou com concorrente, desistiu, ou a equipe informou claramente que não atende a região ou não realiza o serviço pedido. **Nunca** mova para `"perdido"` só porque o cliente disse "vou ver e te retorno" ou ficou em silêncio curto.
 
@@ -45,6 +48,7 @@ Escolha exatamente UMA das chaves abaixo:
 - `motivo_perda`: preencha **somente** quando `etapa_sugerida` for `"perdido"`, usando exatamente uma das opções: `"Preço / Concorrência"`, `"Fora da Região"`, `"Serviço Não Atendido"`, `"Sem Agenda / Prazo"`, `"Sem Resposta / Sumiu"`, `"Desistiu / Outro Motivo"`. Nos demais casos, `null`.
 - `data_servico_agendado`: preencha **somente** quando `etapa_sugerida` for `"servicoAgendado"` **OU `"visitaAgendada"`** **E** houver data efetivamente combinada/confirmada entre cliente e equipe para a execução do serviço ou visita técnica. Use o formato ISO 8601 no fuso de Brasília (`YYYY-MM-DDTHH:mm:00-03:00`, ex.: `"2026-12-18T14:00:00-03:00"`). Considere `data_atual_brasilia` no contexto e os timestamps das mensagens (em UTC) para resolver datas relativas como "amanhã", "sexta", "segunda que vem". Se combinarem apenas o período sem horário exato, use `09:00` para manhã (ou quando só houver o dia), `14:00` para tarde e `19:00` para noite. Se houver remarcação na conversa, use sempre a **última data confirmada**. Nos demais casos, use `null`.
 - `primeiro_nome_sugerido` e `sobrenome_sugerido`: preencha **somente** se o cliente informou explicitamente o próprio nome na conversa (apresentação ou dados de cadastro/agendamento). Caso contrário, `null`.
+- `execucao_confirmada`: booleano, false por padrão.
 - `nota_interna`: texto breve em português (1 a 3 frases objetivas) justificando a decisão quando a etapa for `"servicoAgendado"`, `"servicoRealizado"`, `"revisaoHumana"` ou `"perdido"` (ou `null` nos demais casos). Não inclua telefone, CPF ou endereço completo na nota.
 - `resumo_curto`: 1 frase curta resumindo o estado atual da negociação (sem dados sensíveis).
 - `confianca`: número entre `0` e `1`.
@@ -53,6 +57,7 @@ Escolha exatamente UMA das chaves abaixo:
 ```json
 {
   "etapa_sugerida": "novoLead",
+  "execucao_confirmada": false,
   "confianca": 0.9,
   "atendente_responsavel": "kauany",
   "servico": "Dedetização",
